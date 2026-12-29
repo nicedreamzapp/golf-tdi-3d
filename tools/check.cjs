@@ -20,12 +20,12 @@ const walk=async(w,h,label)=>{const p=await page(w,h),first=await p.evaluate(()=
     (s.un||[]).forEach(f=>{const q=f.join(':');if(out[q])e.push('undone twice '+q);out[q]=1});(s.fit||[]).forEach(f=>{const q=f.join(':');if(!out[q])e.push('fitted but never undone '+q);out[q]=0});
     [...(s.out||[]),...(s.hang||[])].forEach(q=>gone[q]=1);(s.inn||[]).forEach(q=>gone[q]=0);
     GOLF.jump();const c=document.getElementById('count').textContent,t=document.querySelector('.tally').textContent,want=s.on?`Back in: ${fit} of ${GOLF.tally(P,J,'fit')}`:`Out so far: ${un} of ${GOLF.tally(P,J,'un')}`;
-    if(c!==`Step ${i+1} of ${J.st.length}`)e.push('counter '+c);if(!t.startsWith(want))e.push(`step ${i+1} shows "${t}", data says "${want}"`);
+    if(c!==`Step ${i+1} of ${J.st.length}`)e.push('counter '+c);if(GOLF.tally(P,J,'un')&&!t.startsWith(want))e.push(`step ${i+1} shows "${t}", data says "${want}"`);
     const moved=GOLF.ALL.filter(o=>o.bolt&&!o.aux&&o.plan?.legs.some(l=>l[4]));const n=cnt([...(s.un||[]),...(s.fit||[])]);if(moved.length!==n)e.push(`step ${i+1} moves ${moved.length} fasteners, text says ${n}`);
     const lit=GOLF.ALL.filter(o=>o.plan?.hot&&o.g.visible).length;if(!lit)e.push(`step ${i+1} lights nothing`);
     const T=GOLF.ctl.target,D=GOLF.cam.position.distanceTo(T);if(!isFinite(D)||D>9)e.push('camera '+D);
     if(i%4==0)L().forEach(x=>e.push(`step ${i+1} ${x}`));if(i<J.st.length-1)document.getElementById('next').click()}
-   if(un!==fit)e.push(`out ${un}, back in ${fit}`);if(lo!==ti)e.push(`loosened ${lo}, tightened ${ti}`);const left=Object.keys(gone).filter(q=>gone[q]&&q!=='rear');if(left.length)e.push('never refitted '+left);
+   if(un!==fit)e.push(`out ${un}, back in ${fit}`);if(lo!==ti)e.push(`loosened ${lo}, tightened ${ti}`);const left=Object.keys(gone).filter(q=>gone[q]&&q!=='rear'&&q!=='csheet');if(left.length)e.push('never refitted '+left);
    for(let i=0;i<J.st.length;i++)document.getElementById('prev').click();if(GOLF.S.view!=='need')e.push('Back does not return');GOLF.start(J.st.length-1);document.getElementById('next').click();if(GOLF.S.view!=='jobs')e.push('Finish does not return to the list');return{e,un,fit,lo,n:J.st.length}},[k,'('+lay+')']);
   o.e.forEach(x=>fail(k,x));if(label=='phone')console.log(`${k}: ${o.n} steps, out ${o.un}, back in ${o.fit}${o.lo?`, ${o.lo} loosened and tightened`:''} ${o.e.length?'FAIL':'ok'}`)}
  await p.close()};

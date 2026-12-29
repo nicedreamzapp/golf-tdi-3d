@@ -4,7 +4,7 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 **Open it:** https://ineedhemp.com/golf-tdi/
 
-It has 18 jobs so far: brakes, suspension, steering, wheels, exhaust, radiator, coolant and an oil change. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
+It has 21 jobs so far: brakes, suspension, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
 ## Which car it fits
 
@@ -20,7 +20,7 @@ Check every torque against the current VW repair manual. The part shapes are dra
 
 ## Next
 
-The air, fuel and cabin filters.
+More engine jobs.
 
 Found a wrong number? Open an issue with your source and I'll fix it.
 
