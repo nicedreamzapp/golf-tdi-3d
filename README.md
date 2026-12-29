@@ -4,7 +4,7 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 **Open it:** https://ineedhemp.com/golf-tdi/
 
-It has 16 jobs so far: front brakes, front suspension, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
+It has 21 jobs so far: front and rear brakes, front suspension, rear shocks and springs, wheel bearings, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
 ## Which car it fits
 
@@ -20,7 +20,7 @@ Check every torque against the current VW repair manual. The part shapes are dra
 
 ## Next
 
-The rear axle. VW gave the TDI a torsion beam, and I had drawn the multi-link one from the gas car, so the five rear jobs are down until they are right. Then more engine jobs.
+More engine jobs.
 
 Found a wrong number? Open an issue with your source and I'll fix it.
 

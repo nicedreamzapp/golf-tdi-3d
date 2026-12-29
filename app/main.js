@@ -61,6 +61,9 @@ function bolt(key, pos, axis, amt, len = .03, r = .0065, fi = 0, side = 0, nut =
   for (let i = 0; i < 4; i++) e.add(cyl(.0405, .0405, .012, DARK(), [-.115, .655, .105 - i * .088], [.0, 0, .2]));
   part('block', [-1, .1, 0], .55, slab(.25, .27, .43, .03, CAST(), [-.13, .515, -.03]), cyl(.075, .075, .03, DARK(), [-.13, .42, -.265], Z), cyl(.05, .05, .03, DARK(), [-.2, .55, -.265], Z), box(.05, .3, .015, BLK(), [-.13, .55, -.253]), e);
   part('head', [-.5, 1, 0], .62, slab(.24, .12, .43, .02, CAST(), [-.105, .715, -.03]), slab(.25, .06, .42, .025, BLK(), [-.1, .805, -.03]), ...[0, 1, 2, 3].map(i => cyl(.014, .014, .06, STEEL(), [-.1, .85, .105 - i * .088])), cyl(.028, .028, .03, BLK(), [-.16, .85, -.2]));
+  // lower engine mount, subframe to gearbox: position by eye, 1 bolt up into the bushing in the subframe, 2 into the gearbox
+  part('pmount', [-.3, -1, .2], .3, cyl(.03, .03, .034, RUB(), [.24, .252, 0]), cyl(.013, .013, .044, STEEL(), [.24, .252, 0]), slab(.2, .02, .044, .008, CAST(), [.125, .262, .015], [0, .12, 0]), slab(.07, .03, .06, .01, CAST(), [.035, .272, .03]));
+  [[.055, .012], [.01, .045]].forEach(([x, z]) => bolt('pmount', [x, .255, z], [0, -1, 0], .16, .045)); bolt('pmount', [.24, .228, 0], [0, -1, 0], .2, .06, .009, 1);
   part('sump', [-.4, -1, 0], .3, slab(.24, .09, .4, .03, DARK(), [-.13, .325, -.03]), slab(.16, .05, .2, .02, DARK(), [-.13, .27, -.08]));
   bolt('sump', [-.03, .27, -.08], [1, -.2, 0], .5, .02, .009);
   part('gbox', [-.3, 0, 1], .5, cyl(.17, .15, .1, CAST(), [-.1, .47, .245], Z), slab(.24, .28, .22, .07, CAST(), [-.08, .45, .4]), cyl(.07, .07, .12, CAST(), [.06, .36, .32], Z));
@@ -101,34 +104,35 @@ const PR = .0275;
   [[.872, .228], [.93, .17]].forEach(([x, y]) => { bolt('flap', [x, y, .105], [0, .1, 1], .58, .03, .005); const n = cyl(.0085, .0085, .007, BOLT(), [x, y, .046], Z, 6); const g = new THREE.Group(); g.add(n); g.userData.key = 'flap'; root.add(g); P.flap.push({ g, dir: V(0, -.1, -1).normalize(), amt: .3, bolt: true, fi: 0, side: 0 }); P.flap.at(-2).fi = 1; });
 }
 /* ---------- factory cat-back ---------- */
-const TIPS = [.50, .585];
-const tail = (i, z, z0) => { const x = 3.12 - i * .085; return [[x, .29, z0], [x, .29, z - .07], [x + .022, .289, z - .022], [x + .075, .285, z - .001], [3.27, .27, z], [3.395, .262, z]]; };
+// One tail pipe at the driver side, the pipe going over the beam, and the rear clamp on the crosswise piece, as in VW's torsion beam drawing
+const JOIN = [2.7, .3115, .035], TIP = .58, MID = [[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.9, .245, .07], [2.02, .285, .125], [2.15, .33, .165], [2.34, .374, .18], [2.5, .366, .185], [2.62, .338, .17], [2.685, .32, .11], [2.7, .3125, .05], JOIN], MUFP = [JOIN, [2.702, .31, .01], [2.73, .302, -.06], [2.8, .293, -.09], [2.96, .285, -.1]], TAIL = [[3.06, .29, .38], [3.06, .29, .47], [3.085, .288, .55], [3.17, .28, .58], [3.27, .27, .58], [3.395, .262, .58]];
 const tip = (r1, l, c, x, z) => { const t = mesh(new THREE.CylinderGeometry(r1, r1 * .96, l, 48, 1, true), mat(c, .1, 1), [x, .262, z], X); return t; };
 {
   part('brace', [0, -1, 0], .5, slab(.075, .012, .46, .005, CAST(), [1.12, .165, 0]), ...[-1, 1].map(s => box(.075, .03, .05, CAST(), [1.12, .178, s * .215])));
   [-1, 1].forEach(s => [-1, 1].forEach(q => bolt('brace', [1.12 + q * .022, .158, s * .215], [0, -1, 0], .68, .022)));
   part('clamp', [0, .25, -1], .3, cyl(.032, .032, .1, STEEL(), [1.27, .215, 0], X), box(.1, .04, .012, STEEL(), [1.27, .228, -.036]));
   [-1, 1].forEach(q => bolt('clamp', [1.27 + q * .026, .255, -.045], [0, 1, -.3], .42, .04));
-  const rear = part('rear', [.4, -1, 0], .3,
-    pipe([[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.95, .25, .06], [2.1, .29, .13], [2.3, .315, .16], [2.5, .335, .15], [2.72, .325, .08], [2.86, .295, .02], [2.96, .285, 0]], PR, STEEL(), 220),
+  part('mid', [0, -1, 0], .3, pipe(MID, PR, STEEL(), 220), pipe([[1.86, .24, .045], [1.87, .28, .085]], .006, DARK(), 12));
+  part('clampr', [1, .3, 0], .16, cyl(.032, .032, .09, STEEL(), JOIN, Z), box(.012, .036, .09, STEEL(), [JOIN[0] + .036, JOIN[1] + .008, JOIN[2]]));
+  [-1, 1].forEach(q => bolt('clampr', [JOIN[0] + .045, JOIN[1] + .034, JOIN[2] + q * .024], [.3, 1, 0], .24, .04));
+  part('rear', [.4, -1, 0], .3, pipe(MUFP, PR, STEEL(), 80),
     slab(.24, .15, .72, .07, STEEL(), [3.06, .285, .06]), ...[-.3, .42].map(z => slab(.246, .156, .012, .073, DARK(), [3.06, .285, z])),
-    ...TIPS.map((z, i) => pipe(tail(i, z, .39), .024, STEEL(), 90)), ...TIPS.map(z => tip(.0335, .1, 0xe6e8ea, 3.36, z)),
-    pipe([[3.02, .36, -.3], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.12, .36, .4], [3.14, .385, .46]], .006, DARK(), 12), pipe([[1.86, .235, .03], [1.87, .28, .085]], .006, DARK(), 12));
+    pipe(TAIL, .026, STEEL(), 90), tip(.036, .1, 0xe6e8ea, 3.36, TIP),
+    pipe([[3.02, .36, -.3], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.1, .31, .52], [3.12, .36, .5], [3.14, .39, .46]], .006, DARK(), 16));
   const hang = (k, x, y, z) => { part(k, [0, .55, Math.sign(z) || 1], .3, mesh(new THREE.TorusGeometry(.022, .012, 14, 32), RUB(), [x, y, z]), box(.05, .02, .05, CAST(), [x, y + .045, z]), cyl(.006, .006, .05, DARK(), [x, y + .02, z], Z)); bolt(k, [x + .035, y + .03, z], [0, -1, 0], .22, .035); };
   hang('hangR', 3.0, .395, -.385); hang('hangL', 3.14, .395, .475); hang('hangM', 1.87, .29, .1);
 }
 /* ---------- new cat-back ("after") ---------- */
 {
   const NP = .03175, S = () => mat(0xcfd6dc, .16, 1), W = () => mat(0x8a6fb0, .3, .9); // 2.5 in OD; tinted weld rings
-  part('aft', [.4, -1, 0], .3, pipe([[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.95, .25, .06], [2.1, .29, .13], [2.3, .315, .16], [2.5, .335, .15], [2.72, .325, .08], [2.86, .295, .02], [2.96, .285, 0]], NP, S(), 220),
-    ...[[1.5, .215, .005], [2.3, .315, .16]].map(p => cyl(NP + .002, NP + .002, .006, W(), p, X)));
-  part('aftm', [.55, -1, 0], .42, slab(.2, .13, .46, .063, S(), [3.06, .285, .06]), ...[-.17, .29].map(z => slab(.204, .134, .008, .065, W(), [3.06, .285, z])),
-    ...TIPS.map((z, i) => pipe(tail(i, z, .26), .0255, S(), 90)), ...TIPS.map(z => tip(.04, .11, 0xf2f4f5, 3.37, z)),
-    pipe([[3.02, .345, -.16], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.1, .345, .27], [3.14, .385, .46]], .006, DARK(), 12));
+  part('aft', [.4, -1, 0], .3, pipe(MID, NP, S(), 220), ...[[1.5, .215, .005], [2.42, .3725, .183]].map(p => cyl(NP + .002, NP + .002, .006, W(), p, X)));
+  part('aftm', [.55, -1, 0], .42, pipe(MUFP, NP, S(), 80), slab(.2, .13, .46, .063, S(), [3.06, .285, .06]), ...[-.17, .29].map(z => slab(.204, .134, .008, .065, W(), [3.06, .285, z])),
+    pipe([[3.06, .29, .26], ...TAIL.slice(1)], .029, S(), 90), tip(.042, .11, 0xf2f4f5, 3.37, TIP),
+    pipe([[3.02, .345, -.16], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.1, .31, .52], [3.12, .36, .5], [3.14, .39, .46]], .006, DARK(), 16));
 }
 /* ---------- tanks, wheels, body ---------- */
-part('fuel', [0, 1, -.6], .55, slab(.5, .16, .62, .06, PLAS(), [2.2, .36, -.26]), slab(.2, .1, .3, .04, PLAS(), [2.12, .42, .2]));
-part('blue', [.5, .8, -1], .5, slab(.34, .15, .42, .06, mat(0x2f5f8f, .7, .05), [3.0, .47, -.42]), cyl(.06, .06, .02, BLK(), [3.0, .55, -.42]), pipe([[3.02, .54, -.55], [3.0, .65, -.68], [2.92, .8, -.75]], .014, BLK(), 30));
+part('fuel', [0, 1, -.6], .55, slab(.44, .16, .53, .06, PLAS(), [2.06, .36, -.215]), slab(.2, .1, .3, .04, PLAS(), [2.1, .445, .17]));
+part('blue', [.5, .8, -1], .5, slab(.34, .15, .42, .06, mat(0x2f5f8f, .7, .05), [3.0, .53, -.42]), cyl(.06, .06, .02, BLK(), [3.0, .61, -.42]), pipe([[3.02, .6, -.55], [3.0, .65, -.68], [2.92, .8, -.75]], .014, BLK(), 30));
 {
   const R = .316, w = .205;
   for (const [x, tr] of [[0, 1.549], [WB, 1.519]]) for (const s of [-1, 1]) {
@@ -182,7 +186,7 @@ const car = () => { for (const k in CARS) { CARS[k].g.visible = k === S.car; CAR
 S.car = 'hatch'; S.sun = true; try { const c = JSON.parse(localStorage.getItem('golf-car')); if (c && Object.hasOwn(CARS, c[0])) { S.car = c[0]; S.sun = !!c[1]; } } catch { }
 car();
 const keep = () => { try { localStorage.setItem('golf-steps', JSON.stringify(S.at)); } catch { } };
-const AFTER = new Set(['aft', 'aftm']), ALL = Object.entries(P).flatMap(([k, a]) => a.map(o => Object.assign(o, { key: k })));
+const AFTER = new Set(['aft', 'aftm']), BEFORE = new Set(['mid', 'rear']), TOOLS = Object.keys(PARTS).filter(k => PARTS[k].tool), ALL = Object.entries(P).flatMap(([k, a]) => a.map(o => Object.assign(o, { key: k })));
 const FRONTG = new Set(['fb', 'fs', 'st']), REARG = new Set(['rb', 'rs']), XG = { exhaust: ['catback', 'front', 'after'], oil: ['engine'], coolant: ['engine', 'cool'], radiator: ['engine', 'cool'], air: ['engine', 'filt'], fuel: ['engine', 'filt'], cabin: ['filt'] };
 ALL.forEach(o => { o.p0 = o.g.position.clone(); o.q0 = o.g.quaternion.clone(); o.off = V(0, 0, 0); o.ang = 0; o.home = P[o.key].find(p => !p.bolt && (p.side || 0) === (o.side || 0)) || P[o.key].find(p => !p.bolt);
   o.ax ||= FRONTG.has(PARTS[o.key].g) || o.key === 'fliner' ? 'f' : REARG.has(PARTS[o.key].g) || o.key === 'rliner' ? 'r' : 'x';
@@ -190,14 +194,14 @@ ALL.forEach(o => { o.p0 = o.g.position.clone(); o.q0 = o.g.quaternion.clone(); o
 const job = () => JOBS[S.job], step = () => S.view === 'steps' ? job().st[S.step] : null;
 const id = (k, i) => k + ':' + i, F = s => [...(s.un || []), ...(s.fit || []), ...(s.lo || []), ...(s.ti || []), ...(s.hf || []), ...(s.ex || [])];
 function replay(j, n) { // state of every part and fastener after step n
-  const m = { csheet: 'out' }; AFTER.forEach(k => m[k] = 'out');
-  for (let i = 0; i <= n; i++) { const s = j.st[i]; (s.un || []).forEach(f => m[id(...f)] = 'out'); (s.out || []).forEach(k => m[k] = 'out'); (s.hang || []).forEach(k => m[k] = 'hang'); (s.inn || []).forEach(k => m[k] = 'on'); (s.fit || []).forEach(f => m[id(...f)] = 'on'); }
+  const m = { cz: 1 }; [...AFTER, ...TOOLS].forEach(k => m[k] = 'out');
+  for (let i = 0; i <= n; i++) { const s = j.st[i]; if (s.cz) m.cz = s.cz; (s.un || []).forEach(f => m[id(...f)] = 'out'); (s.out || []).forEach(k => m[k] = 'out'); (s.hang || []).forEach(k => m[k] = 'hang'); (s.inn || []).forEach(k => m[k] = 'on'); (s.fit || []).forEach(f => m[id(...f)] = 'on'); }
   return m;
 }
 const refs = j => new Set(j.st.flatMap(s => [...(s.hi || []), ...(s.out || []), ...(s.inn || []), ...(s.hang || []), ...F(s).map(f => f[0])]));
 const acts = (o, j) => o.side !== -1 && (o.key !== 'wheels' || j.ax === 'x' || o.ax === j.ax);
-const HANG = V(-.06, .17, -.1);
-function moveOf(s, k) { if (s.hang?.includes(k)) return HANG; if (s.mv) return V(...s.mv); const h = P[k].find(o => !o.bolt && o.side !== -1); return h.dir.clone().multiplyScalar(JOBS[S.job].ax === 'x' ? h.amt : Math.min(.3, h.amt * .62)); }
+const HANG = V(-.06, .17, -.1), LIFT = V(0, .034, 0), hung = k => k === 'rclip' ? LIFT : HANG, SEAT = .245; // the spring clip is pulled up, not tied up. SEAT: height of the lower spring seat
+function moveOf(s, k) { if (s.hang?.includes(k) && !s.mv) return hung(k); if (s.mv) return V(...s.mv); const h = P[k].find(o => !o.bolt && o.side !== -1); return h.dir.clone().multiplyScalar(JOBS[S.job].ax === 'x' ? h.amt : Math.min(.3, h.amt * .62)); }
 let AT = 0, AEND = 0, still3 = false; // AT: seconds into this step's motion, AEND: when it ends
 const drops = Array.from({ length: 26 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.0065, 10, 8), new THREE.MeshStandardMaterial({ roughness: .2 })); m.visible = false; scene.add(m); return m; });
 function plan() { // work out, for this step, what every piece does
@@ -211,7 +215,9 @@ function plan() { // work out, for this step, what every piece does
     if (PARTS[o.key].q && !(used.has(o.key) && act)) { pl.show = false; return; }
     if (o.key === 'body') { pl.ghost = true; return; }
     const leg = (x, y, v, d) => { if (x === 'on' && y === 'on') return true; if (x === 'out' && y === 'out') return false; pl.legs.push([x === 'on' ? 0 : 1, y === 'on' ? 0 : 1, v, d]); return true; };
-    const from = pa === 'hang' || pb === 'hang' ? HANG : pa !== pb ? moveOf(s, o.key) : HANG;
+    if (act && ['rspring', 'scomp'].includes(o.key) && (b.cz !== 1 || a.cz !== 1)) pl.sq = [b.cz, a.cz];
+    if ([pa, pb].includes('hang') && [pa, pb].includes('out')) { pl.hot = true; pl.legs.push([pb === 'hang' ? 1 : 0, pa === 'hang' ? 1 : 0, hung(o.key), .5], [pb === 'out' ? 1 : 0, pa === 'out' ? 1 : 0, moveOf(s, o.key), .5]); return; }
+    const from = pa === 'hang' || pb === 'hang' ? hung(o.key) : pa !== pb ? moveOf(s, o.key) : HANG;
     if (s.bench?.includes(o.key) && act && !o.bolt) { pl.legs.push([0, 1, V(...s.mv).addScaledVector(o.dir, o.amt * .4), .2]); pl.hot = !!s.hi?.includes(o.key); return; }
     if (s.bench?.includes(o.key) && act && o.bolt) { pl.show = fs.has(id(o.key, o.fi)); pl.hot = pl.show; pl.legs.push([0, 1, V(...s.mv).addScaledVector(o.home.dir, o.home.amt * .4 + .05), .2]); return; }
     pl.show = leg(pb, pa, from, s.un && two ? 1.4 : .5);
@@ -224,21 +230,21 @@ function plan() { // work out, for this step, what every piece does
   });
   const mb = ALL.filter(o => o.plan.show && o.plan.legs.some(l => l[4])), gap = Math.min(.28, 2.4 / mb.length), lag = Math.max(0, mb.length - 1) * gap; // bolts go one after another, then the part follows
   mb.forEach((o, i) => o.plan.legs.forEach(l => { if (l[4]) l[3] += i * gap; else if (s.un && two) l[3] += lag; })); if (s.un && two) ALL.forEach(o => { if (!mb.includes(o)) o.plan.legs.forEach(l => { l[3] += lag; }); });
-  still3 = !ALL.some(o => o.plan.show && (o.plan.legs.length || o.plan.turn)); AEND = Math.max(still3 ? 2 : 0, ...ALL.map(o => o.plan.show ? Math.max(o.plan.turn ? 3 : 0, ...o.plan.legs.map(l => l[3] + .9)) : 0));
+  still3 = !ALL.some(o => o.plan.show && (o.plan.legs.length || o.plan.turn || o.plan.sq && o.plan.sq[0] !== o.plan.sq[1])); AEND = Math.max(still3 ? 2 : 0, ...ALL.map(o => o.plan.show ? Math.max(o.plan.turn ? 3 : 0, o.plan.sq ? 2.8 : 0, ...o.plan.legs.map(l => l[3] + .9)) : 0));
 }
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), UP = V(0, 1, 0), Q = new THREE.Quaternion(), D = V(0, 0, 0);
-const shown = o => { const k = o.key; if (o.plan) return o.plan.show; if (k === 'body') return S.body; if (AFTER.has(k)) return S.mode === 'after' && S.view === 'look'; if (k === 'rear') return S.mode === 'before' || S.view !== 'look'; if (PARTS[k].q) return S.sel === k; return true; };
+const shown = o => { const k = o.key; if (o.plan) return o.plan.show; if (k === 'body') return S.body; if (AFTER.has(k)) return S.mode === 'after' && S.view === 'look'; if (BEFORE.has(k)) return S.mode === 'before' || S.view !== 'look'; if (PARTS[k].q) return S.sel === k; return true; };
 function apply(snap) {
   const t = snap || still ? 99 : AT, s = step(), fl = s?.flow && !still && !snap; if (fl) { const c = s.flow === 'oil' ? 0x3a2a12 : 0xe0559a, p = Array.isArray(s.flow) ? V(...s.flow) : ALL.find(o => o.bolt && o.key === s.un[0][0] && o.fi === s.un[0][1]).p0; drops.forEach((m, i) => { const u = (t * 1.1 + i / drops.length) % 1; m.visible = t > 1.5; m.material.color.setHex(c); m.scale.y = 2 + u * 3.5; m.position.set(p.x + Math.sin(i * 7) * .002, p.y - .02 - u * u * .42, p.z + Math.cos(i * 5) * .002); }); } else drops.forEach(m => { m.visible = false; });
   ALL.forEach(o => { let ang = 0; D.set(0, 0, 0);
     if (o.plan) { o.plan.legs.forEach(([x, y, v, d, sp]) => { const p = x + (y - x) * ease((t - d) / .9); D.addScaledVector(v, p); if (sp) ang += p * 20; }); if (o.plan.turn && !snap && !still) ang += o.plan.turn * ease((t % 2.2 - .4) / 1.1) * Math.PI / 2; o.off.copy(D); }
     else { const e = S.view === 'look' ? S.explode : 0; if (o.own) D.copy(o.home.dir).multiplyScalar(o.home.amt * e).addScaledVector(o.dir, .1 * e); else D.copy(o.dir).multiplyScalar(o.amt * e); snap ? o.off.copy(D) : o.off.lerp(D, .16); }
-    o.g.position.copy(o.p0).add(o.off); o.g.quaternion.copy(o.q0); if (ang) o.g.quaternion.multiply(Q.setFromAxisAngle(UP, ang));
+    o.g.position.copy(o.p0).add(o.off); const k = o.plan?.sq ? o.plan.sq[0] + (o.plan.sq[1] - o.plan.sq[0]) * ease((t - .5) / 2.2) : 1; o.g.scale.y = k; o.g.position.y += SEAT * (1 - k); o.g.quaternion.copy(o.q0); if (ang) o.g.quaternion.multiply(Q.setFromAxisAngle(UP, ang));
     if (o.plan?.hot && still3 && !still) o.mats.forEach(m => { m.emissiveIntensity = (o.bolt ? .9 : .42) * (snap ? 1 : .65 + .35 * Math.cos(t * 3.2)); }); });
 }
 function dress() { // colours: blue = part in play, orange = fastener in play, faint = context
   const clear = S.view === 'look' && S.sel && ['fb', 'rb', 'fs', 'rs', 'st'].includes(PARTS[S.sel].g);
-  ALL.forEach(o => { o.g.visible = shown(o); const pl = o.plan, hot = S.tap ? S.tap === o.key : pl ? pl.hot : S.view === 'look' && S.sel === o.key && o.key !== 'body';
+  const cur = step(); ALL.forEach(o => { const s = cur; o.g.visible = shown(o) && !(s && /liner$/.test(o.key) && !['out', 'inn', 'hi'].some(q => s[q]?.includes(o.key)) && !F(s).some(f => f[0] === o.key)); const pl = o.plan, hot = S.tap ? S.tap === o.key : pl ? pl.hot : S.view === 'look' && S.sel === o.key && o.key !== 'body';
     o.mats.forEach(m => { const u = m.userData, gh = pl ? pl.ghost : clear && o.key === 'wheels'; m.opacity = gh ? (o.key === 'body' ? .1 : .07) : u.op; const tr = gh || u.tr; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = gh ? false : u.dw;
       m.color.setHex(pl && o.bolt && !hot ? 0x8f969c : u.c); m.emissive.setHex(hot ? (o.bolt ? 0xff7a00 : 0x0a6fb8) : 0); m.emissiveIntensity = o.bolt ? .9 : .42; }); });
 }
@@ -249,54 +255,52 @@ function look(p, t, now) { fly.p.set(...p); fly.t.set(...t); fly.on = !now && !s
 const wide = () => 1 / Math.min(1, cam.aspect / 1.25);
 function home(now) { const k = 1.12 * wide() * (1 + (S.view === 'look' ? S.explode : 0) * .3); look([1.3 - 2.6 * k, 1.7 * k, 4.6 * k], [1.3, .55, 0], now); }
 function under(now) { const k = 1.15 * wide(); look([1.3 + .9 * k, .3 - 1.9 * k, 3.2 * k], [1.3, .25, 0], now); }
-const CAMS = { side: [-.35, .25, 1], front: [-.9, .35, .75], in: [-.75, .3, -.75], back: [.9, .3, .75], top: [-.25, 1, .55], under: [.35, -.75, .65], underf: [-.7, -.8, .5], underb: [.8, -.6, .3], frontlow: [-.85, -.3, .45], cabin: [-.6, .7, .8] };
+const CAMS = { side: [-.35, .25, 1], front: [-.9, .35, .75], in: [-1, .3, -.35], back: [.9, .3, .75], top: [-.25, 1, .55], under: [.35, -.75, .65], underf: [-.7, -.8, .5], underb: [.8, -.6, .3], frontlow: [-.85, -.3, .45], cabin: [-.6, .7, .8], spr: [.75, .28, -.75], rside: [.55, .25, .9], rlow: [.45, -.45, .8], rin: [-.55, .45, -.8], rfront: [-.7, .55, .8], clampr: [.7, .75, -.5], hang: [.7, -.35, .7] };
 function frame(list, dir, min) { const b = new THREE.Box3(), c = new THREE.Box3(); list.forEach(o => { const p = o.g.position.clone(); o.g.position.copy(o.p0); o.g.updateMatrixWorld(true); b.union(c.setFromObject(o.g)); if (o.plan) o.plan.legs.forEach(l => b.union(c.clone().translate(l[2].clone().multiplyScalar(.7)))); o.g.position.copy(p); o.g.updateMatrixWorld(true); }); if (b.isEmpty()) return;
   const m = b.getCenter(V(0, 0, 0)), d = Math.max(min, b.getSize(V(0, 0, 0)).length() * 1.75) * wide(), u = V(...dir).normalize().multiplyScalar(d); look([m.x + u.x, m.y + u.y, m.z + u.z], m.toArray()); }
-function aim() { const s = step(); if (!s) return; const fs = new Set(F(s).map(f => id(...f))), mv = new Set([...(s.out || []), ...(s.inn || []), ...(s.hang || [])]), j = job(); let l = ALL.filter(o => acts(o, j) && !o.aux && (o.bolt ? fs.has(id(o.key, o.fi)) : mv.has(o.key))); if (!l.length) l = ALL.filter(o => acts(o, j) && !o.bolt && s.hi?.includes(o.key)); if (s.bench) l = ALL.filter(o => acts(o, j) && s.bench.includes(o.key)); if (s.see) l = [...l, ...ALL.filter(o => !o.bolt && s.see.includes(o.key))]; frame(l, CAMS[s.v], .75); }
-function focus(k) { const g = PARTS[k].g, one = ALL.filter(o => o.key === k && !o.bolt), l = one.some(o => o.side) ? ALL.filter(o => o.key === k && o.side === 1 && (k !== 'wheels' || o.ax === 'f')) : one; frame(l, g === 'fb' || g === 'rb' || g === 'wh' ? CAMS.front : g === 'fs' || g === 'st' || g === 'rs' ? [.8, .15, .8] : ['catback', 'front', 'after'].includes(g) ? CAMS.under : [.45, .4, .8], .8); }
+function aim() { const s = step(); if (!s) return; const fs = new Set(F(s).map(f => id(...f))), mv = new Set([...(s.out || []), ...(s.inn || []), ...(s.hang || [])]), j = job(); let l = ALL.filter(o => acts(o, j) && !o.aux && (o.bolt ? fs.has(id(o.key, o.fi)) : mv.has(o.key))); if (!l.length) l = ALL.filter(o => acts(o, j) && !o.bolt && s.hi?.includes(o.key)); if (s.bench) l = ALL.filter(o => acts(o, j) && s.bench.includes(o.key)); if (s.see) l = [...l, ...ALL.filter(o => !o.bolt && (!o.side || acts(o, j)) && s.see.includes(o.key))]; frame(l, CAMS[s.v], .75); }
+function focus(k) { const g = PARTS[k].g, one = ALL.filter(o => o.key === k && !o.bolt), l = one.some(o => o.side) ? ALL.filter(o => o.key === k && o.side === 1 && (k !== 'wheels' || o.ax === 'f')) : one; frame(l, g === 'fb' || g === 'rb' || g === 'wh' ? CAMS.front : g === 'fs' || g === 'st' || g === 'rs' ? [.8, .15, .8] : ['catback', 'front', 'after'].includes(g) || k === 'pmount' ? CAMS.under : [.45, .4, .8], .8); }
 
 /* ---------- panel ---------- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), pl = (n, a) => `${n} ${a}${n === 1 ? '' : 's'}`;
-const G = { fb: 'Front brakes', rb: 'Rear brakes (gas car)', fs: 'Front suspension', rs: 'Rear suspension (gas car)', st: 'Steering and drive', wh: 'Wheels', catback: 'Rear exhaust', after: 'New exhaust', front: 'Front pipe', module: 'Emissions module', engine: 'Engine', cool: 'Cooling', filt: 'Filters', tanks: 'Tanks', body: 'Car' };
+const G = { fb: 'Front brakes', rb: 'Rear brakes', fs: 'Front suspension', rs: 'Rear suspension', st: 'Steering and drive', wh: 'Wheels', catback: 'Rear exhaust', after: 'New exhaust', front: 'Front pipe', module: 'Emissions module', engine: 'Engine', cool: 'Cooling', filt: 'Filters', tanks: 'Tanks', body: 'Car' };
 const us = t => esc(t).replace(/(\d+(?:\.\d+)?) Nm/g, (m, n) => `${n} Nm (${n < 15 ? Math.round(n * 8.8507) + ' lb-in' : Math.round(n * .73756) + ' lb-ft'})`);
 const link = k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
 const TOOL = t => /^size|not stated/.test(t) ? 'Socket ' + t : t;
 const row = (f, how) => `<tr><td class="n">${f[0]}</td><td>${esc(f[1])}${f[4] && how !== 'off' && how !== 'tmp' ? ' <b class="new">use new</b>' : ''}<small>${how === 'off' ? '' : how === 'tmp' ? '<b>Old one, just snug</b><br>' : how === 'snug' ? '<b>Snug for now, final torque later</b><br>' : `<b>${us(f[2])}</b><br>`}${esc(TOOL(f[3]))}</small></td></tr>`;
-const notes = l => (l.some(f => /\*/.test(f[3])) ? '<p class="note">* Size from a Golf R guide on the same platform. Check yours.</p>' : '') + (l.some(f => /\u2020/.test(f[3])) ? "<p class=\"note\">\u2020 Size from an ECS Tuning guide for this platform, not VW's manual.</p>" : '') + (l.some(f => /\u2021/.test(f[3])) ? "<p class=\"note\">\u2021 Size from a 034Motorsport guide for this platform, not VW's manual.</p>" : '');
+const notes = l => (l.some(f => /\*/.test(f[3])) ? '<p class="note">* Size from a Golf R guide on the same platform. Check yours.</p>' : '') + (l.some(f => /\u2020/.test(f[3])) ? "<p class=\"note\">\u2020 Size from an ECS Tuning guide for this platform, not VW's manual.</p>" : '') + (l.some(f => /\u2021/.test(f[3])) ? "<p class=\"note\">\u2021 Size from a 034Motorsport guide for this platform, not VW's manual.</p>" : '') + (l.some(f => /\u00a7/.test(f[3])) ? '<p class="note">\u00a7 Size from a home mechanic\'s guide for a 2016 Golf SportWagen. It does not say which rear axle that car has, so check the fit first.</p>' : '') + (l.some(f => /\u00b6/.test(f[3])) ? '<p class="note">\u00b6 Size from an owner of a 2015 Golf TDI, not from VW.</p>' : '');
 const uniq = a => [...new Set(a.filter(Boolean))];
 const sources = (l, what) => `<div class="src"><b>${what || (l.length > 1 ? 'Sources' : 'Source')}</b>${l.map(k => link(k)).join('')}</div>`;
-const sizeSrc = (k, f) => /\u2020/.test(f[3]) ? 'ecs' : /\u2021/.test(f[3]) ? DD[k] : /\*/.test(f[3]) ? 'un' : null;
-const partSrc = k => uniq([PARTS[k].s, ...PARTS[k].f.flatMap(f => [f[5], sizeSrc(k, f)])]);
+const sizeSrc = (k, f) => /\u2020/.test(f[3]) ? 'ecs' : /\u2021/.test(f[3]) ? DD[k] : /\u00a7/.test(f[3]) ? 'omd' : /\u00b6/.test(f[3]) ? 'tdio' : /\*/.test(f[3]) ? 'un' : null;
+const partSrc = k => uniq([PARTS[k].s, PARTS[k].s2, ...PARTS[k].f.flatMap(f => [f[5], sizeSrc(k, f)])]);
 const stepSrc = (j, s) => uniq([...(s.own ? [] : s.src || [j.s]), ...F(s).flatMap(([k, i]) => { const f = PARTS[k].f[i]; return [s.un || s.tmp ? null : f[5] || PARTS[k].s, sizeSrc(k, f)]; })]);
-const GAS = p => ['rb', 'rs'].includes(p.g) ? '<p class="note"><b>Not the TDI\'s part.</b> This is from the gas Golf with the multi-link rear axle. The TDI has a torsion beam. Do not use these numbers on it.</p>' : p.s === 'ml' ? MLX : '';
-const MLX = '<p class="note"><b>Being rechecked:</b> from VW\'s page for the multi-link Golf. The TDI has a torsion beam. Look the torque up for your car.</p>';
 const OWN = '<p class="note own">General good practice. This step does not come from a VW page.</p>';
-const outOf = j => { const n = tally(PARTS, j, 'un'), l = tally(PARTS, j, 'lo'); if (!n && !l) return 'No bolts to undo'; return `${pl(n, 'fastener')} to undo${l ? `, ${l} to loosen` : ''}`; };
+const outOf = j => { const n = tally(PARTS, j, 'un'), l = tally(PARTS, j, 'lo'); if (!n && !l) return 'No bolts to undo'; return `${pl(n, 'fastener')} to undo${l ? `, ${l} to loosen` : ''}${j.opt ? ` (${j.opt})` : ''}`; };
 const DISC = '<p class="disc">Independent project, not affiliated with Volkswagen. Check every torque against the current VW repair manual before you work on the car. Part shapes are drawn by eye, not measured.</p>';
 const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 function panel() {
   const el = $('info'), v = S.view; el.scrollTop = 0;
-  if (v === 'jobs') { el.innerHTML = `<h1>Common jobs</h1><p>Pick a job and follow it in 3D. Every step shows where it comes from.</p>${pick()}<p class="fits"><b>Fits:</b> US 2015 VW Golf 2.0 TDI, engine CRUA, front-wheel drive. On other Golfs the suspension, brakes and torques can differ.</p><p class="fits"><b>Rear axle being redone:</b> VW gave the TDI a torsion beam rear axle. We had drawn the multi-link one from the gas car, so the rear brake, shock, spring and wheel bearing jobs are taken down until they are right.</p>` + JG.map(g => `<h3>${g}</h3><div class="jobs">${Object.entries(JOBS).filter(([, j]) => j.g === g).map(([k, j]) => `<button class="job" data-j="${k}"><b>${esc(j.n)}</b><span>${outOf(j)}${S.at[k] ? ` \u00b7 at step ${S.at[k] + 1} of ${j.st.length}` : ''}</span></button>`).join('')}</div>`).join('') + DISC; return; }
+  if (v === 'jobs') { el.innerHTML = `<h1>Common jobs</h1><p>Pick a job and follow it in 3D. Every step shows where it comes from.</p>${pick()}<p class="fits"><b>Fits:</b> US 2015 VW Golf 2.0 TDI, engine CRUA, front-wheel drive, with the torsion beam rear axle. Gas Golfs have a different rear axle, and the brakes and torques can differ too.</p>` + JG.map(g => `<h3>${g}</h3><div class="jobs">${Object.entries(JOBS).filter(([, j]) => j.g === g).map(([k, j]) => `<button class="job" data-j="${k}"><b>${esc(j.n)}</b><span>${outOf(j)}${S.at[k] ? ` \u00b7 at step ${S.at[k] + 1} of ${j.st.length}` : ''}</span></button>`).join('')}</div>`).join('') + DISC; return; }
   if (v === 'need') { const j = job(), nw = {}; j.st.forEach(s => [...(s.fit || []), ...(s.ex || [])].forEach(([p, i]) => { const f = PARTS[p].f[i]; if (f[4]) nw[id(p, i)] = `${f[0]} new ${f[1]}${f[0] > 1 ? ' (one each)' : ''}`; }));
     const all = uniq([j.s, ...(j.ps || []), ...j.st.flatMap(s => stepSrc(j, s)), ...j.st.flatMap(s => s.pk ? PAIN[s.pk][1] : [])]), inJob = [...refs(j)].filter(k => k !== 'body');
     el.innerHTML = `<div class="k">What you need</div><h1>${esc(j.n)}</h1><p><b>${outOf(j)}</b>, ${j.st.length} steps.${j.ax === 'x' ? '' : ' Counts are for one side. The model shows the driver side.'}</p><h3>Safety</h3>${ul(j.safe)}<h3>Tools</h3>${ul(j.tools)}${notes(j.tools.map(t => [0, 0, 0, t]))}${j.parts.length + Object.keys(nw).length ? `<h3>Parts to replace</h3>${ul([...j.parts, ...Object.values(nw)])}` : ''}<details class="grp"><summary>Parts you will meet <span>${inJob.length}</span></summary>${inJob.map(partBtn).join('')}</details><details class="grp"><summary>Every source for this job <span>${all.length}</span></summary>${sources(all, ' ')}</details>`; return; }
   if (v === 'steps') { const j = job(), s = step(), fs = F(s).map(([p, i]) => { const f = [...PARTS[p].f[i]]; if (s.stage) f[2] = s.stage === 1 ? f[2].split(' + ')[0] + ' only' : 'Turn ' + f[2].split(' + ')[1] + ', once'; if (s.hf || s.ti) f[4] = 0; return f; }), n = k => j.st.slice(0, S.step + 1).flatMap(x => x[k] || []).reduce((a, [p, i]) => a + PARTS[p].f[i][0], 0), tot = tally(PARTS, j, 'un'), lo = n('lo'), ti = n('ti');
     const fit = n('fit'), t = s.on ? `Back in: <b>${fit} of ${tally(PARTS, j, 'fit')}</b>${ti ? `, ${ti} tightened` : ''}` : `Out so far: <b>${n('un')} of ${tot}</b>${lo ? `, ${lo} loosened` : ''}`;
     const how = s.tmp ? 'tmp' : s.snug ? 'snug' : !s.off && (s.on || s.ex) ? 'on' : 'off', pn = s.pk && PAIN[s.pk], sl = stepSrc(j, s);
-    el.innerHTML = `<div class="k">${esc(j.n)}</div><h2>${esc(s.t)}</h2><p>${us(s.x)}</p>${fs.length ? `<table>${fs.map(f => row(f, how)).join('')}</table>` : ''}${s.d ? ul(s.d) : ''}${pn ? `<div class="pain"><b>Where people get stuck</b><p>${esc(pn[0])}</p><div class="src">${pn[1].map(link).join('')}</div></div>` : ''}${S.job === 'exhaust' ? MLX : ''}${notes(fs)}${s.own ? OWN : ''}${sl.length ? sources(sl) : ''}`; $('tally').innerHTML = tot + lo ? t : '';
+    el.innerHTML = `<div class="k">${esc(j.n)}</div><h2>${esc(s.t)}</h2><p>${us(s.x)}</p>${fs.length ? `<table>${fs.map(f => row(f, how)).join('')}</table>` : ''}${s.d ? ul(s.d) : ''}${pn ? `<div class="pain"><b>Where people get stuck</b><p>${esc(pn[0])}</p><div class="src">${pn[1].map(link).join('')}</div></div>` : ''}${notes(fs)}${s.own ? OWN : ''}${sl.length ? sources(sl) : ''}`; $('tally').innerHTML = tot + lo ? t : '';
     $('count').textContent = `Step ${S.step + 1} of ${j.st.length}`; $('prev').textContent = S.step ? 'Back' : 'What you need'; $('seek').max = j.st.length; $('seek').value = S.step + 1; $('seek').setAttribute('aria-valuetext', `Step ${S.step + 1}: ${s.t}`); $('next').textContent = S.step === j.st.length - 1 ? 'Finish' : 'Next'; return; }
   if (!S.sel) { el.innerHTML = `<h2>Parts list</h2><p>Tap any part on the car, or find it here.</p>${pick()}<input id="q" type="search" placeholder="Find a part" aria-label="Find a part" autocomplete="off"><p id="none" class="k" role="status" hidden>No part with that name.</p>${Object.entries(G).map(([g, n]) => { const l = Object.keys(PARTS).filter(k => PARTS[k].g === g); return `<details class="grp" data-g="${g}"${S.area === g && S.back ? ' open' : ''}><summary>${n} <span>${l.length}</span></summary>${l.map(partBtn).join('')}</details>`; }).join('')}${DISC}`; return; }
   const p = PARTS[S.sel];
-  el.innerHTML = `<button id="all">All parts</button><div class="k">${G[p.g]}</div><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p>${p.f.length ? `<h3>${p.side ? 'What holds it on, each side' : 'What holds it on'}</h3><table>${p.f.map(f => row(f)).join('')}</table>` : ''}${GAS(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}${notes(p.f)}${sources(partSrc(S.sel))}`;
+  el.innerHTML = `<button id="all">All parts</button><div class="k">${G[p.g]}</div><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p>${p.f.length ? `<h3>${p.side ? 'What holds it on, each side' : 'What holds it on'}</h3><table>${p.f.map(f => row(f)).join('')}</table>` : ''}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}${notes(p.f)}${sources(partSrc(S.sel))}`;
 }
-const ALSO = { disc: 'rotor', stabilizer: 'sway bar anti-roll bar', 'drive axle': 'cv joint shaft', 'parking brake': 'handbrake emergency e-brake', strut: 'shock', muffler: 'silencer', 'control arm': 'wishbone', 'oil pan': 'sump', 'filter with': 'dpf', 'tie rod': 'track rod', adblue: 'def', knuckle: 'spindle', liner: 'fender splash', radiator: 'coolant antifreeze', coolant: 'antifreeze reservoir', 'charge-air radiator': 'intercooler', 'fans and cowl': 'shroud', condenser: 'ac a/c', 'heater pump': 'auxiliary', 'front panel': 'lock carrier', 'cabin filter': 'pollen dust ac', 'engine air filter': 'intake element', 'fuel filter': 'diesel water', 'glove box': 'glovebox' };
+const ALSO = { disc: 'rotor', stabilizer: 'sway bar anti-roll bar', 'drive axle': 'cv joint shaft', 'parking brake': 'handbrake emergency e-brake', strut: 'shock', muffler: 'silencer', 'control arm': 'wishbone', 'oil pan': 'sump', 'filter with': 'dpf', 'tie rod': 'track rod', adblue: 'def', knuckle: 'spindle', liner: 'fender splash', radiator: 'coolant antifreeze', coolant: 'antifreeze reservoir', 'charge-air radiator': 'intercooler', 'fans and cowl': 'shroud', condenser: 'ac a/c', 'heater pump': 'auxiliary', 'front panel': 'lock carrier', 'cabin filter': 'pollen dust ac', 'engine air filter': 'intake element', 'fuel filter': 'diesel water', 'glove box': 'glovebox', 'axle beam': 'torsion beam trailing arm', 'spring clip': 'clamp ring', 'exhaust pipe': 'mid pipe' };
 const words = n => { n = n.toLowerCase(); return n + ' ' + Object.keys(ALSO).filter(k => n.includes(k)).map(k => ALSO[k]).join(' '); };
 const pick = () => { const o = (k, v, n, on) => `<button data-${k}="${v}" aria-pressed="${on}"${on ? ' class="on"' : ''}>${n}</button>`; return `<div class="pick" role="group" aria-label="Your car"><div class="seg">${o('car', 'hatch', 'Hatchback', S.car === 'hatch')}${o('car', 'wagon', 'SportWagen', S.car === 'wagon')}</div><button data-sun="1" aria-pressed="${S.sun}"${S.sun ? ' class="on"' : ''}>Sunroof</button></div>`; };
 const partBtn = k => `<button class="pb" data-k="${k}">${esc(PARTS[k].n)}</button>`;
 function find(q) { q = q.trim().toLowerCase(); let any = 0; document.querySelectorAll('#info details').forEach(d => { let n = 0; d.querySelectorAll('.pb').forEach(b => { const hit = !q || words(b.textContent).includes(q); b.hidden = !hit; n += hit; }); d.hidden = !n; d.open = !!q && !!n; any += n; }); $('none').hidden = !!any; }
 function tag(o) { // small label over the model: what did I just tap?
   S.tap = o ? o.key : null; const t = $('tag'); t.hidden = !o; if (!o) return; const p = PARTS[o.key], f = o.bolt && p.f[o.fi];
-  t.innerHTML = `<button id="tagx" aria-label="Close">\u00d7</button><b>${esc(f ? f[1][0].toUpperCase() + f[1].slice(1) : p.n)}</b>${f ? `<span class="k">Holds the ${esc(p.n[0].toLowerCase() + p.n.slice(1))}. ${us(f[2])}</span>` : `<p>${esc(p.d)}</p>`}${GAS(p)}<button id="tagm">Full details</button>`;
+  t.innerHTML = `<button id="tagx" aria-label="Close">\u00d7</button><b>${esc(f ? f[1][0].toUpperCase() + f[1].slice(1) : p.n)}</b>${f ? `<span class="k">Holds the ${esc(p.n[0].toLowerCase() + p.n.slice(1))}. ${us(f[2])}</span>` : `<p>${esc(p.d)}</p>`}<button id="tagm">Full details</button>`;
 }
 function ui() {
   document.body.className = 'v-' + S.view; const ex = ['catback', 'after'].includes(S.area);
@@ -314,10 +318,10 @@ function play() { if (S.play) { S.play = false; S.hold = true; } else { if (S.st
 function tick(dt) { if (S.view !== 'steps' || S.hold) return; const was = AT; AT += dt * S.rate; if (was <= AEND && AT > AEND) playBtn(); if (!S.play || AT < dwell()) return; if (S.step < job().st.length - 1) go(1); else { S.play = false; playBtn(); } }
 const more = () => { const i = $('info'); $('more').hidden = i.scrollHeight - i.clientHeight - i.scrollTop < 24; };
 const head = () => { const h = $('info').querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }; // keep keyboard and screen readers in place after the panel changes
-function select(k, zoom) { S.sel = k; if (k) { S.back = true; if (AFTER.has(k)) S.mode = 'after'; else if (k === 'rear') S.mode = 'before'; S.area = PARTS[k].g; if (k === 'body') S.body = true; if (zoom && ['fb', 'rb', 'fs', 'rs', 'st'].includes(S.area) && S.body) S.body = false; } ui(); if (k && zoom) focus(k); }
-function setMode(m) { S.mode = m; if (AFTER.has(S.sel) && m === 'before' || S.sel === 'rear' && m === 'after') S.sel = null; if (S.area === 'after' && m === 'before') S.area = 'catback'; if (m === 'after') S.area = 'after'; ui(); }
+function select(k, zoom) { S.sel = k; if (k) { S.back = true; if (AFTER.has(k)) S.mode = 'after'; else if (BEFORE.has(k)) S.mode = 'before'; S.area = PARTS[k].g; if (k === 'body') S.body = true; if (zoom && ['fb', 'rb', 'fs', 'rs', 'st'].includes(S.area) && S.body) S.body = false; } ui(); if (k && zoom) focus(k); }
+function setMode(m) { S.mode = m; if (AFTER.has(S.sel) && m === 'before' || BEFORE.has(S.sel) && m === 'after') S.sel = null; if (S.area === 'after' && m === 'before') S.area = 'catback'; if (m === 'after') S.area = 'after'; ui(); }
 function setView(v) { S.view = v; if (v !== 'look') { S.sel = null; S.explode = 0; $('ex').value = 0; S.body = true; } if (v === 'jobs') S.job = null; ui(); if (v === 'steps') aim(); else home(); }
-function open(k) { S.job = k; S.view = 'need'; ui(); const j = job(); frame(ALL.filter(o => !o.bolt && acts(o, j) && refs(j).has(o.key) && o.key !== 'body' && o.key !== 'pbrake'), j.ax === 'x' ? CAMS.under : CAMS.front, 1.4); }
+function open(k) { S.job = k; S.view = 'need'; ui(); const j = job(); frame(ALL.filter(o => !o.bolt && acts(o, j) && refs(j).has(o.key) && o.key !== 'body' && o.key !== 'pbrake' && !(j.opt && ['gbox', 'clamp', 'pmount', 'bracket'].includes(o.key))), j.ax === 'x' ? CAMS.under : CAMS.front, 1.4); }
 function start(n) { S.step = n ?? (S.at[S.job] || 0); setView('steps'); }
 function go(d, save = !S.watch) { // a watch session or the slider never touches the saved place
   const n = S.step + d, L = job().st.length; if (n < 0) return open(S.job); if (n >= L) { if (save && !S.slid) { delete S.at[S.job]; keep(); } return setView('jobs'); } S.step = n; S.slid = !save && !S.watch; if (save) { if (n) S.at[S.job] = n; else delete S.at[S.job]; keep(); } ui(); aim(); }

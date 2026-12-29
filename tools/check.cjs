@@ -25,7 +25,7 @@ const walk=async(w,h,label)=>{const p=await page(w,h),first=await p.evaluate(()=
     const lit=GOLF.ALL.filter(o=>o.plan?.hot&&o.g.visible).length;if(!lit)e.push(`step ${i+1} lights nothing`);
     const T=GOLF.ctl.target,D=GOLF.cam.position.distanceTo(T);if(!isFinite(D)||D>9)e.push('camera '+D);
     if(i%4==0)L().forEach(x=>e.push(`step ${i+1} ${x}`));if(i<J.st.length-1)document.getElementById('next').click()}
-   if(un!==fit)e.push(`out ${un}, back in ${fit}`);if(lo!==ti)e.push(`loosened ${lo}, tightened ${ti}`);const left=Object.keys(gone).filter(q=>gone[q]&&q!=='rear'&&q!=='csheet');if(left.length)e.push('never refitted '+left);
+   if(un!==fit)e.push(`out ${un}, back in ${fit}`);if(lo!==ti)e.push(`loosened ${lo}, tightened ${ti}`);const left=Object.keys(gone).filter(q=>gone[q]&&!P[q].tool);if(left.length)e.push('never refitted '+left);
    for(let i=0;i<J.st.length;i++)document.getElementById('prev').click();if(GOLF.S.view!=='need')e.push('Back does not return');GOLF.start(J.st.length-1);document.getElementById('next').click();if(GOLF.S.view!=='jobs')e.push('Finish does not return to the list');return{e,un,fit,lo,n:J.st.length}},[k,'('+lay+')']);
   o.e.forEach(x=>fail(k,x));if(label=='phone')console.log(`${k}: ${o.n} steps, out ${o.un}, back in ${o.fit}${o.lo?`, ${o.lo} loosened and tightened`:''} ${o.e.length?'FAIL':'ok'}`)}
  await p.close()};

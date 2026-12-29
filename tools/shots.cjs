@@ -3,7 +3,7 @@ const fs=require('fs'),os=require('os'),r=os.homedir()+'/Projects/golf-tdi-3d/';
 const exe=['1260','1248'].flatMap(v=>['chrome-headless-shell-mac-arm64/chrome-headless-shell','chrome-mac/headless_shell'].map(p=>`${os.homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-${v}/${p}`)).find(fs.existsSync);
 // usage: node shots.cjs [name=js ...]   names starting with p_ are phone size
 const st=(j,n)=>`GOLF.open("${j}");GOLF.start(${n-1});0`,ex=(k,b)=>`GOLF.setView("look");GOLF.select("${k}",true);${b||''};0`;
-const DEF={d_home:'0',p_home:'0',p_need:'GOLF.open("fdiscs");0',d_need:'GOLF.open("strut");0',d_look:'GOLF.setView("look");0',p_look:ex('fcal'),d_front:ex('fknuck'),d_rear:ex('rknuck'),
+const DEF={d_home:'0',p_home:'0',p_need:'GOLF.open("fdiscs");0',d_need:'GOLF.open("strut");0',d_look:'GOLF.setView("look");0',p_look:ex('fcal'),d_front:ex('fknuck'),d_rear:ex('rbeam'),
  d_s1:st('fdiscs',5),d_s2:st('fdiscs',6),d_s3:st('fdiscs',11),p_s4:st('fdiscs',9),d_s5:st('strut',13),d_s6:st('strut',14),d_s7:st('strut',12),d_s8:st('arm',9),d_s9:st('balljoint',10),d_s10:st('tierod',7),d_s11:st('flinkj',4),d_s12:st('fbear',17),d_s17:st('exhaust',6),d_s18:st('oil',4),p_s19:st('wheel',3),d_blow:'GOLF.setView("look");GOLF.S.body=false;GOLF.S.explode=1;GOLF.select(null);GOLF.home();0'};
 const A=process.argv.slice(2),J=A.length?Object.fromEntries(A.map(a=>{const i=a.indexOf('=');return i<0?[a,DEF[a]]:[a.slice(0,i),a.slice(i+1).replace(/^@(\w+),(\d+)$/,(m,j,n)=>st(j,+n)).replace(/^!(\w+)$/,(m,k)=>ex(k))]})):DEF;
 (async()=>{const b=await chromium.launch({executablePath:exe,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
