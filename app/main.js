@@ -169,7 +169,7 @@ part('blue', [.5, .8, -1], .5, slab(.34, .15, .42, .06, mat(0x2f5f8f, .7, .05), 
 chassis({ V, mat, STEEL, DARK, RUB, CAST, BLK, BOLT, PLAS, part, mesh, box, cyl, slab, pipe, P, root, WB, bolt: (k, p, a, amt, len, r, fi, side, nut) => bolt(k, p, a, amt, len, r, fi, side, nut, 1) });
 
 /* ---------- state ---------- */
-const S = { view: 'jobs', job: null, step: 0, at: {}, mode: 'before', body: true, explode: 0, sel: null, area: 'fb' };
+const S = { view: 'jobs', job: null, step: 0, at: {}, mode: 'before', body: true, explode: 0, sel: null, area: 'fb', play: false, hold: false, watch: false, slid: false, rate: 1 };
 try { S.at = JSON.parse(localStorage.getItem('golf-steps')) || {}; } catch { }
 const keep = () => { try { localStorage.setItem('golf-steps', JSON.stringify(S.at)); } catch { } };
 const AFTER = new Set(['aft', 'aftm']), ALL = Object.entries(P).flatMap(([k, a]) => a.map(o => Object.assign(o, { key: k })));
@@ -188,9 +188,10 @@ const refs = j => new Set(j.st.flatMap(s => [...(s.hi || []), ...(s.out || []), 
 const acts = (o, j) => o.side !== -1 && (o.key !== 'wheels' || j.ax === 'x' || o.ax === j.ax);
 const HANG = V(-.06, .17, -.1);
 function moveOf(s, k) { if (s.hang?.includes(k)) return HANG; if (s.mv) return V(...s.mv); const h = P[k].find(o => !o.bolt && o.side !== -1); return h.dir.clone().multiplyScalar(['exhaust', 'oil', 'coolant', 'radiator'].includes(S.job) ? h.amt : Math.min(.3, h.amt * .62)); }
-let T0 = 0;
+let AT = 0, AEND = 0, still3 = false; // AT: seconds into this step's motion, AEND: when it ends
+const drops = Array.from({ length: 26 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.0065, 10, 8), new THREE.MeshStandardMaterial({ roughness: .2 })); m.visible = false; scene.add(m); return m; });
 function plan() { // work out, for this step, what every piece does
-  T0 = performance.now(); const s = step(); if (!s) { ALL.forEach(o => o.plan = null); return; }
+  AT = 0; S.hold = false; const s = step(); if (!s) { ALL.forEach(o => o.plan = null); return; }
   const j = job(), b = replay(j, S.step - 1), a = replay(j, S.step), used = refs(j), touch = new Set([...(s.hi || []), ...(s.out || []), ...(s.inn || []), ...(s.hang || [])]), fs = new Set(F(s).map(f => id(...f))), turn = new Set([...(s.hf || []), ...(s.lo || []), ...(s.ti || [])].map(f => id(...f)));
   const two = (s.un || s.fit) && (s.out || s.inn);
   ALL.forEach(o => {
@@ -203,21 +204,25 @@ function plan() { // work out, for this step, what every piece does
     const from = pa === 'hang' || pb === 'hang' ? HANG : pa !== pb ? moveOf(s, o.key) : HANG;
     if (s.bench?.includes(o.key) && act && !o.bolt) { pl.legs.push([0, 1, V(...s.mv).addScaledVector(o.dir, o.amt * .4), .2]); pl.hot = !!s.hi?.includes(o.key); return; }
     if (s.bench?.includes(o.key) && act && o.bolt) { pl.show = fs.has(id(o.key, o.fi)); pl.hot = pl.show; pl.legs.push([0, 1, V(...s.mv).addScaledVector(o.home.dir, o.home.amt * .4 + .05), .2]); return; }
-    pl.show = leg(pb, pa, from, o.bolt ? .5 : s.un && two ? 1.4 : .5);
+    pl.show = leg(pb, pa, from, s.un && two ? 1.4 : .5);
     if (o.bolt && act) { const f = id(o.key, o.fi), x = b[f] || 'on', y = a[f] || 'on';
       if (x !== y) { pl.legs = [[x === 'on' ? 0 : 1, y === 'on' ? 0 : 1, o.dir.clone().multiplyScalar(.11), s.fit && two ? 1.3 : .5, 1], ...(pa !== pb ? pl.legs : [])]; pl.show = true; } else if (x === 'out') pl.show = false;
       if (turn.has(f)) pl.turn = s.on ? -1 : 1;
       pl.hot = fs.has(f); } else pl.hot = act && touch.has(o.key);
   });
+  const mb = ALL.filter(o => o.plan.show && o.plan.legs.some(l => l[4])), gap = Math.min(.28, 2.4 / mb.length), lag = Math.max(0, mb.length - 1) * gap; // bolts go one after another, then the part follows
+  mb.forEach((o, i) => o.plan.legs.forEach(l => { if (l[4]) l[3] += i * gap; else if (s.un && two) l[3] += lag; })); if (s.un && two) ALL.forEach(o => { if (!mb.includes(o)) o.plan.legs.forEach(l => { l[3] += lag; }); });
+  still3 = !ALL.some(o => o.plan.show && (o.plan.legs.length || o.plan.turn)); AEND = Math.max(still3 ? 2 : 0, ...ALL.map(o => o.plan.show ? Math.max(o.plan.turn ? 3 : 0, ...o.plan.legs.map(l => l[3] + .9)) : 0));
 }
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), UP = V(0, 1, 0), Q = new THREE.Quaternion(), D = V(0, 0, 0);
 const shown = o => { const k = o.key; if (o.plan) return o.plan.show; if (k === 'body') return S.body; if (AFTER.has(k)) return S.mode === 'after' && S.view === 'look'; if (k === 'rear') return S.mode === 'before' || S.view !== 'look'; if (PARTS[k].q) return S.sel === k; return true; };
 function apply(snap) {
-  const t = snap || still ? 99 : (performance.now() - T0) / 1000;
+  const t = snap || still ? 99 : AT, s = step(), fl = s?.flow && !still && !snap; if (fl) { const c = s.flow === 'oil' ? 0x3a2a12 : 0xe0559a, p = Array.isArray(s.flow) ? V(...s.flow) : ALL.find(o => o.bolt && o.key === s.un[0][0] && o.fi === s.un[0][1]).p0; drops.forEach((m, i) => { const u = (t * 1.1 + i / drops.length) % 1; m.visible = t > 1.5; m.material.color.setHex(c); m.scale.y = 2 + u * 3.5; m.position.set(p.x + Math.sin(i * 7) * .002, p.y - .02 - u * u * .42, p.z + Math.cos(i * 5) * .002); }); } else drops.forEach(m => { m.visible = false; });
   ALL.forEach(o => { let ang = 0; D.set(0, 0, 0);
-    if (o.plan) { o.plan.legs.forEach(([x, y, v, d, sp]) => { const p = x + (y - x) * ease((t - d) / .9); D.addScaledVector(v, p); if (sp) ang += p * 12; }); if (o.plan.turn && !snap && !still) ang += o.plan.turn * ease((t % 2.2 - .4) / 1.1) * Math.PI / 2; o.off.copy(D); }
+    if (o.plan) { o.plan.legs.forEach(([x, y, v, d, sp]) => { const p = x + (y - x) * ease((t - d) / .9); D.addScaledVector(v, p); if (sp) ang += p * 20; }); if (o.plan.turn && !snap && !still) ang += o.plan.turn * ease((t % 2.2 - .4) / 1.1) * Math.PI / 2; o.off.copy(D); }
     else { const e = S.view === 'look' ? S.explode : 0; if (o.own) D.copy(o.home.dir).multiplyScalar(o.home.amt * e).addScaledVector(o.dir, .1 * e); else D.copy(o.dir).multiplyScalar(o.amt * e); snap ? o.off.copy(D) : o.off.lerp(D, .16); }
-    o.g.position.copy(o.p0).add(o.off); o.g.quaternion.copy(o.q0); if (ang) o.g.quaternion.multiply(Q.setFromAxisAngle(UP, ang)); });
+    o.g.position.copy(o.p0).add(o.off); o.g.quaternion.copy(o.q0); if (ang) o.g.quaternion.multiply(Q.setFromAxisAngle(UP, ang));
+    if (o.plan?.hot && still3 && !still) o.mats.forEach(m => { m.emissiveIntensity = (o.bolt ? .9 : .42) * (snap ? 1 : .65 + .35 * Math.cos(t * 3.2)); }); });
 }
 function dress() { // colours: blue = part in play, orange = fastener in play, faint = context
   const clear = S.view === 'look' && S.sel && ['fb', 'rb', 'fs', 'rs', 'st'].includes(PARTS[S.sel].g);
@@ -228,7 +233,7 @@ function dress() { // colours: blue = part in play, orange = fastener in play, f
 
 /* ---------- camera ---------- */
 const fly = { on: false, p: V(0, 0, 0), t: V(0, 0, 0) };
-function look(p, t, now) { fly.p.set(...p); fly.t.set(...t); fly.on = !now; if (now) { cam.position.copy(fly.p); ctl.target.copy(fly.t); } }
+function look(p, t, now) { fly.p.set(...p); fly.t.set(...t); fly.on = !now && !still; if (now || still) { cam.position.copy(fly.p); ctl.target.copy(fly.t); } }
 const wide = () => 1 / Math.min(1, cam.aspect / 1.25);
 function home(now) { const k = 1.12 * wide() * (1 + (S.view === 'look' ? S.explode : 0) * .3); look([1.3 - 2.6 * k, 1.7 * k, 4.6 * k], [1.3, .55, 0], now); }
 function under(now) { const k = 1.15 * wide(); look([1.3 + .9 * k, .3 - 1.9 * k, 3.2 * k], [1.3, .25, 0], now); }
@@ -265,7 +270,7 @@ function panel() {
     const fit = n('fit'), t = s.on ? `Back in: <b>${fit} of ${tally(PARTS, j, 'fit')}</b>${ti ? `, ${ti} tightened` : ''}` : `Out so far: <b>${n('un')} of ${tot}</b>${lo ? `, ${lo} loosened` : ''}`;
     const how = s.tmp ? 'tmp' : s.snug ? 'snug' : !s.off && (s.on || s.ex) ? 'on' : 'off', pn = s.pk && PAIN[s.pk], sl = stepSrc(j, s);
     el.innerHTML = `<div class="k">${esc(j.n)}</div><h2>${esc(s.t)}</h2><p>${us(s.x)}</p>${fs.length ? `<table>${fs.map(f => row(f, how)).join('')}</table>` : ''}${s.d ? ul(s.d) : ''}${pn ? `<div class="pain"><b>Where people get stuck</b><p>${esc(pn[0])}</p><div class="src">${pn[1].map(link).join('')}</div></div>` : ''}${notes(fs)}${s.own ? OWN : ''}${sl.length ? sources(sl) : ''}`; $('tally').innerHTML = t;
-    $('count').textContent = `Step ${S.step + 1} of ${j.st.length}`; $('bar').style.width = (S.step + 1) / j.st.length * 100 + '%'; $('prev').textContent = S.step ? 'Back' : 'What you need'; $('next').textContent = S.step === j.st.length - 1 ? 'Finish' : 'Next'; return; }
+    $('count').textContent = `Step ${S.step + 1} of ${j.st.length}`; $('prev').textContent = S.step ? 'Back' : 'What you need'; $('seek').max = j.st.length; $('seek').value = S.step + 1; $('seek').setAttribute('aria-valuetext', `Step ${S.step + 1}: ${s.t}`); $('next').textContent = S.step === j.st.length - 1 ? 'Finish' : 'Next'; return; }
   if (!S.sel) { el.innerHTML = `<h2>Parts list</h2><p>Tap any part on the car, or find it here.</p><input id="q" type="search" placeholder="Find a part" aria-label="Find a part" autocomplete="off"><p id="none" class="k" role="status" hidden>No part with that name.</p>${Object.entries(G).map(([g, n]) => { const l = Object.keys(PARTS).filter(k => PARTS[k].g === g); return `<details class="grp" data-g="${g}"${S.area === g && S.back ? ' open' : ''}><summary>${n} <span>${l.length}</span></summary>${l.map(partBtn).join('')}</details>`; }).join('')}${DISC}`; return; }
   const p = PARTS[S.sel];
   el.innerHTML = `<button id="all">All parts</button><div class="k">${G[p.g]}</div><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p>${p.f.length ? `<h3>${p.side ? 'What holds it on, each side' : 'What holds it on'}</h3><table>${p.f.map(f => row(f)).join('')}</table>` : ''}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}${notes(p.f)}${sources(partSrc(S.sel))}`;
@@ -285,8 +290,13 @@ function ui() {
   for (const b of ['tjobs', 'tlook', 'before', 'after']) $(b).setAttribute('aria-pressed', $(b).classList.contains('on')); tag(null);
   $('swap').hidden = !ex;
   $('body').textContent = S.body ? 'Hide body' : 'Show body'; if (S.view === 'need') $('start').textContent = S.at[S.job] ? `Carry on at step ${S.at[S.job] + 1}` : 'Start'; $('restart').hidden = !(S.view === 'need' && S.at[S.job]);
-  panel(); plan(); dress(); size(); more();
+  if (S.view !== 'steps') S.play = false; $('watch').hidden = no3d; panel(); plan(); dress(); size(); more(); playBtn();
 }
+const playBtn = () => { const end = S.view === 'steps' && S.step === job().st.length - 1 && !S.play && !S.hold && AT > AEND; $('play').textContent = S.play ? 'Pause' : end ? 'Play again' : 'Play'; $('speed').textContent = `Speed ${S.rate}x`; $('info').setAttribute('aria-live', S.play ? 'off' : 'polite'); const say = S.play ? `Step ${S.step + 1}: ${step().t}` : ''; if ($('say').textContent !== say) $('say').textContent = say; };
+const halt = () => { if (S.play) play(); }; // the reader wants to look at something: stop moving on
+const dwell = () => { const s = step(); return Math.max(AEND + 1.2, Math.min(10, 2.2 + (s.t + s.x).length / 20 + (s.d || []).length * .7)); }; // long enough to see it and read the main line
+function play() { if (S.play) { S.play = false; S.hold = true; } else { if (S.step === job().st.length - 1 && !S.hold && AT > AEND) { S.watch = true; start(0); } else if (!S.hold && AT > AEND) { plan(); aim(); } S.play = true; S.hold = false; } playBtn(); }
+function tick(dt) { if (S.view !== 'steps' || S.hold) return; const was = AT; AT += dt * S.rate; if (was <= AEND && AT > AEND) playBtn(); if (!S.play || AT < dwell()) return; if (S.step < job().st.length - 1) go(1); else { S.play = false; playBtn(); } }
 const more = () => { const i = $('info'); $('more').hidden = i.scrollHeight - i.clientHeight - i.scrollTop < 24; };
 const head = () => { const h = $('info').querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }; // keep keyboard and screen readers in place after the panel changes
 function select(k, zoom) { S.sel = k; if (k) { S.back = true; if (AFTER.has(k)) S.mode = 'after'; else if (k === 'rear') S.mode = 'before'; S.area = PARTS[k].g; if (k === 'body') S.body = true; if (zoom && ['fb', 'rb', 'fs', 'rs', 'st'].includes(S.area) && S.body) S.body = false; } ui(); if (k && zoom) focus(k); }
@@ -294,19 +304,23 @@ function setMode(m) { S.mode = m; if (AFTER.has(S.sel) && m === 'before' || S.se
 function setView(v) { S.view = v; if (v !== 'look') { S.sel = null; S.explode = 0; $('ex').value = 0; S.body = true; } if (v === 'jobs') S.job = null; ui(); if (v === 'steps') aim(); else home(); }
 function open(k) { S.job = k; S.view = 'need'; ui(); const j = job(); frame(ALL.filter(o => !o.bolt && acts(o, j) && refs(j).has(o.key) && o.key !== 'body' && o.key !== 'pbrake'), j.ax === 'x' ? CAMS.under : CAMS.front, 1.4); }
 function start(n) { S.step = n ?? (S.at[S.job] || 0); setView('steps'); }
-function go(d) { const n = S.step + d, L = job().st.length; if (n < 0) return open(S.job); if (n >= L) { delete S.at[S.job]; keep(); return setView('jobs'); } S.step = n; if (n) S.at[S.job] = n; else delete S.at[S.job]; keep(); ui(); aim(); }
+function go(d, save = !S.watch) { // a watch session or the slider never touches the saved place
+  const n = S.step + d, L = job().st.length; if (n < 0) return open(S.job); if (n >= L) { if (save && !S.slid) { delete S.at[S.job]; keep(); } return setView('jobs'); } S.step = n; S.slid = !save && !S.watch; if (save) { if (n) S.at[S.job] = n; else delete S.at[S.job]; keep(); } ui(); aim(); }
 $('tjobs').onclick = () => { if (S.view === 'look' && S.job) { S.mode = 'before'; S.was === 'steps' ? start(S.step) : open(S.job); } else setView('jobs'); }; $('tlook').onclick = () => toParts();
 function toParts(k) { if (S.view !== 'look') S.was = S.view; setView('look'); if (k) select(k, true); head(); }
 $('before').onclick = () => setMode('before'); $('after').onclick = () => setMode('after');
-$('body').onclick = () => { S.body = !S.body; ui(); }; $('under').onclick = () => under(); $('home').onclick = () => home(); $('again').onclick = () => { plan(); aim(); };
-$('start').onclick = () => { start(); head(); }; $('restart').onclick = () => { delete S.at[S.job]; keep(); start(0); head(); };
+$('body').onclick = () => { S.body = !S.body; ui(); }; $('under').onclick = () => under(); $('home').onclick = () => home(); $('again').onclick = () => { plan(); aim(); playBtn(); };
+$('play').onclick = play; $('speed').onclick = () => { S.rate = S.rate === 1 ? 2 : S.rate === 2 ? .5 : 1; playBtn(); }; $('watch').onclick = () => { S.watch = true; S.slid = false; start(0); S.play = true; playBtn(); $('play').focus({ preventScroll: true }); };
+$('seek').oninput = e => { const d = +e.target.value - 1 - S.step; if (d) go(d, false); };
+$('start').onclick = () => { S.watch = S.slid = false; start(); head(); }; $('restart').onclick = () => { S.watch = S.slid = false; delete S.at[S.job]; keep(); start(0); head(); };
 const turn = d => { go(d); if (S.view !== 'steps') head(); };
 $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 $('ex').oninput = e => { S.explode = +e.target.value / 100; }; $('ex').onchange = () => { if (!S.sel) home(); };
 $('info').onclick = e => { const b = e.target.closest('[data-j]'), k = e.target.closest('[data-k]'); if (b) { open(b.dataset.j); head(); } else if (k) S.view === 'look' ? (select(k.dataset.k, true), head()) : toParts(k.dataset.k); else if (e.target.id === 'all') { select(null); home(); head(); } };
 $('info').addEventListener('input', e => { if (e.target.id === 'q') { find(e.target.value); more(); } }); $('info').addEventListener('toggle', more, true); $('info').addEventListener('scroll', more, { passive: true });
+for (const e of ['wheel', 'touchmove']) $('info').addEventListener(e, halt, { passive: true }); $('info').addEventListener('focusin', e => { if (!/^H[12]$/.test(e.target.tagName)) halt(); });
 $('tag').onclick = e => { if (e.target.id === 'tagx') { tag(null); dress(); head(); } if (e.target.id === 'tagm') toParts(S.tap); };
-addEventListener('keydown', e => { if (S.view !== 'steps' || e.target.tagName === 'BUTTON' && e.key === ' ') return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+addEventListener('keydown', e => { if (S.view !== 'steps' || e.target.tagName === 'INPUT' && !(e.target.id === 'seek' && e.key === ' ') || e.target.tagName === 'BUTTON' && e.key === ' ') return; if (e.key === ' ' && !no3d && e.target.tagName !== 'SUMMARY' && e.target.tagName !== 'A') { e.preventDefault(); play(); } if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && S.tap) { tag(null); dress(); head(); } });
 const ray = new THREE.Raycaster(); let dn = null;
 renderer.domElement.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; fly.on = false; });
@@ -317,9 +331,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
   const deep = S.view === 'look' && S.sel && ['fb', 'rb', 'fs', 'rs', 'st'].includes(PARTS[S.sel].g);
   const hits = ray.intersectObjects(root.children.filter(g => g.visible && g.userData.key !== 'body' && !(g.userData.key === 'wheels' && deep)), true).map(h => { let g = h.object; while (g && !g.userData.key) g = g.parent; return ALL.find(o => o.g === g); }).filter(Boolean);
-  const o = hits.find(o => !o.plan?.ghost) || hits[0]; if (S.view === 'look') select(o ? o.key : null, false); else { tag(o); dress(); }
+  const o = hits.find(o => !o.plan?.ghost) || hits[0]; if (o) halt(); if (S.view === 'look') select(o ? o.key : null, false); else { tag(o); dress(); }
 });
 let was = ''; function size() { const r = $('view').getBoundingClientRect(), k = r.width + 'x' + r.height; if (k === was || !r.width || !r.height) return; was = k; renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe($('view')); ui(); home(true);
-renderer.setAnimationLoop(() => { apply(); if (fly.on) { cam.position.lerp(fly.p, .1); ctl.target.lerp(fly.t, .1); if (cam.position.distanceTo(fly.p) < .004) fly.on = false; } ctl.update(); grid.visible = cam.position.y > 0 && S.view !== 'steps'; renderer.render(scene, cam); });
-window.GOLF = { S, P, PARTS, SRC, JOBS, PAIN, stepSrc, tag, AFTER, JG, tally, refs, ALL, setMode, setView, open, start, go, select, under, home, focus, cam, ctl, jump: () => { apply(true); if (fly.on) { cam.position.copy(fly.p); ctl.target.copy(fly.t); fly.on = false; } ctl.update(); grid.visible = cam.position.y > 0 && S.view !== 'steps'; renderer.render(scene, cam); } };
+let last = 0; renderer.setAnimationLoop(now => { tick(Math.min(.1, (now - last) / 1000)); last = now; apply(); if (fly.on) { cam.position.lerp(fly.p, .1); ctl.target.lerp(fly.t, .1); if (cam.position.distanceTo(fly.p) < .004) fly.on = false; } ctl.update(); grid.visible = cam.position.y > 0 && S.view !== 'steps'; renderer.render(scene, cam); });
+window.GOLF = { S, tick, clock: () => [AT, AEND, dwell()], P, PARTS, SRC, JOBS, PAIN, stepSrc, tag, AFTER, JG, tally, refs, ALL, setMode, setView, open, start, go, select, under, home, focus, cam, ctl, jump: () => { apply(true); if (fly.on) { cam.position.copy(fly.p); ctl.target.copy(fly.t); fly.on = false; } ctl.update(); grid.visible = cam.position.y > 0 && S.view !== 'steps'; renderer.render(scene, cam); } };
