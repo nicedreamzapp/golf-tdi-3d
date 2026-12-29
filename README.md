@@ -4,7 +4,7 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 **Open it:** https://ineedhemp.com/golf-tdi/
 
-It has 16 jobs so far: brakes, suspension, steering, wheels, exhaust and an oil change. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
+It has 18 jobs so far: brakes, suspension, steering, wheels, exhaust, radiator, coolant and an oil change. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
 ## Which car it fits
 
@@ -20,7 +20,7 @@ Check every torque against the current VW repair manual. The part shapes are dra
 
 ## Next
 
-Radiator and cooling, then the air, fuel and cabin filters.
+The air, fuel and cabin filters.
 
 Found a wrong number? Open an issue with your source and I'll fix it.
 
