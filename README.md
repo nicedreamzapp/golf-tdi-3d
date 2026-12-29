@@ -4,11 +4,11 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 **Open it:** https://ineedhemp.com/golf-tdi/
 
-It has 21 jobs so far: brakes, suspension, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
+It has 16 jobs so far: front brakes, front suspension, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
 ## Which car it fits
 
-The US 2015 Golf 2.0 TDI, engine code CRUA, front wheel drive with the multi-link rear. Brake size, strut size and some bolts change between cars, and the guide says so where it matters.
+The US 2015 Golf 2.0 TDI, engine code CRUA, front wheel drive, hatchback or SportWagen. Pick yours at the top, with or without the sunroof. Brake size, strut size and some bolts change between cars, and the guide says so where it matters.
 
 ## Before you use it on a real car
 
@@ -20,7 +20,7 @@ Check every torque against the current VW repair manual. The part shapes are dra
 
 ## Next
 
-More engine jobs.
+The rear axle. VW gave the TDI a torsion beam, and I had drawn the multi-link one from the gas car, so the five rear jobs are down until they are right. Then more engine jobs.
 
 Found a wrong number? Open an issue with your source and I'll fix it.
 

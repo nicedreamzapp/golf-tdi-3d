@@ -108,11 +108,12 @@ export const SRC={
  ifx:["iFixit: 2015 Golf engine air filter","https://www.ifixit.com/Guide/2015+Volkswagen+Golf+Engine+Air+Filter+Replacement/190849"],
  osc:["Oscaro: Golf Mk7 1.6 TDI fuel filter (in French)","https://tutoriels.oscaro.com/Guide/Changing+the+fuel+filter+on+Volkswagen+Golf+VII/1068?lang=fr"],
  osp:["Oscaro: Golf Mk7 cabin filter (in French)","https://tutoriels.oscaro.com/Guide/Changing+the+pollen+filter+on+Golf+VII/2708"],
+ swb:["VW 2015 Golf SportWagen brochure","https://www.auto-brochures.com/makes/Volkswagen/Golf/VW_US%20Golf_Sportwagen_2015.pdf"],
  ecs:["ECS Tuning install guide for this platform (tool sizes)","https://assets.ecstuning.com/edoc/PDF_26196_VW-Audi_MQB_ECS_Adjustable_Coilover_Kit_Installation_R1.pdf"]
 };
 // f = fasteners: [count, what, torque, tool, 1 = replace with new, source key when it is not the part's own page]. side:1 = count is for one side of the car. Marks on a tool size: dagger = ECS guide, double dagger = 034Motorsport guide, asterisk = Unitronic Golf R guide.
 export const PARTS={
- rear:{n:"Rear muffler and pipe",g:"catback",d:"Quiets the exhaust. On the US four-link Golf the long pipe and the muffler come out as one piece, ending in twin tips on the driver side.",f:[],s:"ml"},
+ rear:{n:"Rear muffler and pipe",g:"catback",d:"Quiets the exhaust. On the multi-link Golf the long pipe and the muffler come out as one piece, ending in twin tips on the driver side. Not confirmed for the TDI.",f:[],s:"ml"},
  hangL:{n:"Rear left hanger",g:"catback",d:"Steel mount and rubber ring that carry one end of the muffler. Replace the rubber if it is cracked.",f:[[1,"mount bolt","20 Nm","13 mm*"]],s:"ml"},
  hangR:{n:"Rear right hanger",g:"catback",d:"Carries the other end of the muffler. The manual gives this bolt a slightly higher torque than the others.",f:[[1,"mount bolt","23 Nm","13 mm*"]],s:"ml"},
  hangM:{n:"Middle hanger",g:"catback",d:"Holds up the long pipe between the front clamp and the rear axle.",f:[[1,"mount bolt","20 Nm","13 mm*"]],s:"ml"},
@@ -137,7 +138,7 @@ export const PARTS={
  fuel:{n:"Fuel tank",g:"tanks",d:"13.2 gallons, under the rear seat.",f:[],s:"br"},
  blue:{n:"AdBlue tank",g:"tanks",d:"Sits under the right side of the trunk. About 17 liters on the Audi A3 with this system.",f:[],s:"tk",note:"Mounting bolts are 25 Nm. Count not confirmed."},
  wheels:{n:"Wheels",g:"wh",d:"Five bolts hold each wheel. A shake through the steering wheel that comes and goes with speed is usually balance. Uneven tread wear points to alignment or worn joints.",f:[[5,"wheel bolt","120 Nm","size not confirmed; a locking bolt needs its own adapter"]],s:"wt",side:1},
- body:{n:"Body shell",g:"body",d:"Built to VW's figures: 4,255 mm long, 1,799 mm wide, 1,452 mm tall, 2,637 mm wheelbase. The curves in between are drawn by eye.",f:[],s:"br"},
+ body:{n:"Body shell",g:"body",d:"Built to VW's figures. Hatchback: 4,255 mm long, 1,452 mm tall. SportWagen: 4,562 mm long, 1,463 mm tall. Both are 1,799 mm wide. The curves in between, the windows and the hatchback's sunroof are drawn by eye.",f:[],s:"br"},
  /* ---- cooling ---- */
  rad:{n:"Radiator",g:"cool",d:"Cools the engine's coolant with outside air. Green, pink or white crust, a sweet smell or a dropping level point to a leak. VW fitted three versions, so match the old one.",f:[],s:"rdo",note:"No bolts of its own. It clips to the charge-air radiator and hangs in the two mounts."},
  crad:{n:"Charge-air radiator",g:"cool",d:"A second, separate radiator. It cools the water that cools the turbo's air. It comes out together with the main radiator.",f:[],s:"rdr"},
