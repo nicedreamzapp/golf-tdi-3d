@@ -4,6 +4,7 @@ export const SRC={
  tu:["VW Golf Mk7 workshop manual, 2.0 TDI (CRUA): turbocharger overview","https://workshop-manuals.com/volkswagen/golf-mk7/4_cyl_diesel_engine_2_0_l_engine_common/turbocharger/assembly_overview_turbocharger/"],
  tk:["VW Golf Mk7 workshop manual, 2.0 TDI (CRUA): reducing agent tank","https://workshop-manuals.com/volkswagen/golf-mk7/4_cyl_diesel_engine_2_0_l_engine_common/scr_system/assembly_overview_tank_for_reducing_agent/"],
  fl:["VW bulletin 2038752 (2015 Golf, CRUA), filed with NHTSA","https://static.nhtsa.gov/odi/tsbs/2015/MC-10122916-9999.pdf"],
+ wmc:["Photos of real five-door Golfs, Wikimedia Commons","https://commons.wikimedia.org/wiki/Category:Volkswagen_Golf_VII_5-door_hatchback"],
  br:["VW 2015 Golf US brochure","https://www.auto-brochures.com/makes/Volkswagen/Golf/VW_US%20Golf_2015.pdf"],
  au:["Audi training book 920143 on this engine family, lists CRUA","https://static.nhtsa.gov/odi/tsbs/2014/MC-10242668-9999.pdf"],
  a7:["VW 2015 Golf (A7) service sheet, filed with NHTSA","https://static.nhtsa.gov/odi/tsbs/2019/MC-10168268-0001.pdf"],
@@ -185,7 +186,7 @@ export const PARTS={
  fuel:{n:"Fuel tank",g:"tanks",d:"13.2 gallons, under the rear seat.",f:[],s:"br"},
  blue:{n:"AdBlue tank",g:"tanks",d:"Sits under the right side of the trunk. About 17 liters on the Audi A3 with this system.",f:[],s:"tk",note:"Mounting bolts are 25 Nm. Count not confirmed."},
  wheels:{n:"Wheels",g:"wh",d:"Five bolts hold each wheel. A shake through the steering wheel that comes and goes with speed is usually balance. Uneven tread wear points to alignment or worn joints.",f:[[5,"wheel bolt","120 Nm","size not confirmed; a locking bolt needs its own adapter"]],s:"wt",side:1},
- body:{n:"Body shell",g:"body",d:"Built to VW's figures. Hatchback: 4,255 mm long, 1,452 mm tall. SportWagen: 4,562 mm long, 1,463 mm tall. Both are 1,799 mm wide. The curves in between, the windows and the hatchback's sunroof are drawn by eye.",f:[],s:"br"},
+ body:{s2:"wmc",n:"Body shell",g:"body",d:"Built to VW's figures. Hatchback: 4,255 mm long, 1,452 mm tall. SportWagen: 4,562 mm long, 1,463 mm tall. Both are 1,799 mm wide. The hatchback's panels, windows and lights are measured from photos of real cars, so its overall size comes out within about 2 cm of those figures. The SportWagen's curves and windows are drawn by eye.",f:[],s:"br"},
  /* ---- cooling ---- */
  rad:{n:"Radiator",g:"cool",d:"Cools the engine's coolant with outside air. Green, pink or white crust, a sweet smell or a dropping level point to a leak. VW fitted three versions, so match the old one.",f:[],s:"rdo",note:"No bolts of its own. It clips to the charge-air radiator and hangs in the two mounts."},
  crad:{n:"Charge-air radiator",g:"cool",d:"A second, separate radiator. It cools the water that cools the turbo's air. It comes out together with the main radiator.",f:[],s:"rdr"},

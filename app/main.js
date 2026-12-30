@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'room';
 import { PARTS, SRC, DD } from 'parts';
 import { PAIN, JOBS, JG, STAGES, tally } from 'jobs';
 import chassis from 'chassis';
+import BODY from 'body';
 
 // Metres. x = rearward from the front axle, y = up from the ground, +z = car's left (driver side).
 const WB = 2.637, LEN = 4.255, WID = 1.799, HGT = 1.452, FRONT = -0.84, WAGON = { len: 4.562, hgt: 1.463 };
@@ -105,8 +106,10 @@ const PR = .0275;
 }
 /* ---------- factory cat-back ---------- */
 // One tail pipe at the driver side, the pipe going over the beam, and the rear clamp on the crosswise piece, as in VW's torsion beam drawing
-const JOIN = [2.7, .3115, .035], TIP = .58, MID = [[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.9, .245, .07], [2.02, .285, .125], [2.15, .33, .165], [2.34, .374, .18], [2.5, .366, .185], [2.62, .338, .17], [2.685, .32, .11], [2.7, .3125, .05], JOIN], MUFP = [JOIN, [2.702, .31, .01], [2.73, .302, -.06], [2.8, .293, -.09], [2.96, .285, -.1]], TAIL = [[3.06, .29, .38], [3.06, .29, .47], [3.085, .288, .55], [3.17, .28, .58], [3.27, .27, .58], [3.395, .262, .58]];
+const JOIN = [2.7, .3115, .035], TIP = .58, MID = [[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.9, .245, .07], [2.02, .285, .125], [2.15, .33, .165], [2.34, .374, .18], [2.5, .366, .185], [2.62, .338, .17], [2.685, .32, .11], [2.7, .3125, .05], JOIN], MUFP = [JOIN, [2.702, .31, .01], [2.73, .302, -.06], [2.8, .293, -.09], [2.96, .285, -.1]], TAIL = [[3.06, .29, .38], [3.06, .29, .47], [3.085, .288, .55], [3.15, .28, .58], [3.21, .27, .58], [3.285, .262, .58]];
 const tip = (r1, l, c, x, z) => { const t = mesh(new THREE.CylinderGeometry(r1, r1 * .96, l, 48, 1, true), mat(c, .1, 1), [x, .262, z], X); return t; };
+// The SportWagen's rear bumper sits further back, so its tail pipe and tip reach further. Layers hide the other set from the picture and from taps.
+const WAG = .36, only = (car, o) => { o.userData.car = car; return o; }, tail = (r, rt, l, col, x) => [only('hatch', tip(rt, l, col, x, TIP)), only('wagon', pipe([[3.27, .264, .58], [3.45, .262, .58], [3.25 + WAG, .262, .58]], r, STEEL(), 20)), only('wagon', tip(rt, l, col, x + WAG, TIP))];
 {
   part('brace', [0, -1, 0], .5, slab(.075, .012, .46, .005, CAST(), [1.12, .165, 0]), ...[-1, 1].map(s => box(.075, .03, .05, CAST(), [1.12, .178, s * .215])));
   [-1, 1].forEach(s => [-1, 1].forEach(q => bolt('brace', [1.12 + q * .022, .158, s * .215], [0, -1, 0], .68, .022)));
@@ -117,7 +120,7 @@ const tip = (r1, l, c, x, z) => { const t = mesh(new THREE.CylinderGeometry(r1, 
   [-1, 1].forEach(q => bolt('clampr', [JOIN[0] + .045, JOIN[1] + .034, JOIN[2] + q * .024], [.3, 1, 0], .24, .04));
   part('rear', [.4, -1, 0], .3, pipe(MUFP, PR, STEEL(), 80),
     slab(.24, .15, .72, .07, STEEL(), [3.06, .285, .06]), ...[-.3, .42].map(z => slab(.246, .156, .012, .073, DARK(), [3.06, .285, z])),
-    pipe(TAIL, .026, STEEL(), 90), tip(.036, .1, 0xe6e8ea, 3.36, TIP),
+    pipe(TAIL, .026, STEEL(), 90), ...tail(.026, .036, .1, 0xe6e8ea, 3.25),
     pipe([[3.02, .36, -.3], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.1, .31, .52], [3.12, .36, .5], [3.14, .39, .46]], .006, DARK(), 16));
   const hang = (k, x, y, z) => { part(k, [0, .55, Math.sign(z) || 1], .3, mesh(new THREE.TorusGeometry(.022, .012, 14, 32), RUB(), [x, y, z]), box(.05, .02, .05, CAST(), [x, y + .045, z]), cyl(.006, .006, .05, DARK(), [x, y + .02, z], Z)); bolt(k, [x + .035, y + .03, z], [0, -1, 0], .22, .035); };
   hang('hangR', 3.0, .395, -.385); hang('hangL', 3.14, .395, .475); hang('hangM', 1.87, .29, .1);
@@ -127,7 +130,7 @@ const tip = (r1, l, c, x, z) => { const t = mesh(new THREE.CylinderGeometry(r1, 
   const NP = .03175, S = () => mat(0xcfd6dc, .16, 1), W = () => mat(0x8a6fb0, .3, .9); // 2.5 in OD; tinted weld rings
   part('aft', [.4, -1, 0], .3, pipe(MID, NP, S(), 220), ...[[1.5, .215, .005], [2.42, .3725, .183]].map(p => cyl(NP + .002, NP + .002, .006, W(), p, X)));
   part('aftm', [.55, -1, 0], .42, pipe(MUFP, NP, S(), 80), slab(.2, .13, .46, .063, S(), [3.06, .285, .06]), ...[-.17, .29].map(z => slab(.204, .134, .008, .065, W(), [3.06, .285, z])),
-    pipe([[3.06, .29, .26], ...TAIL.slice(1)], .029, S(), 90), tip(.042, .11, 0xf2f4f5, 3.37, TIP),
+    pipe([[3.06, .29, .26], ...TAIL.slice(1)], .029, S(), 90), ...tail(.029, .042, .11, 0xf2f4f5, 3.26),
     pipe([[3.02, .345, -.16], [3.0, .385, -.37]], .006, DARK(), 12), pipe([[3.1, .31, .52], [3.12, .36, .5], [3.14, .39, .46]], .006, DARK(), 16));
 }
 /* ---------- tanks, wheels, body ---------- */
@@ -145,12 +148,11 @@ part('blue', [.5, .8, -1], .5, slab(.34, .15, .42, .06, mat(0x2f5f8f, .7, .05), 
   }
 }
 const CARS = {}; // body style -> what to show or hide
-{ // body: cross-sections lofted along the car. Overall size is VW's, the curves are by eye.
+{ // body. SportWagen: cross-sections lofted along the car, overall size is VW's, the curves are by eye.
   const FRONTEND = [ // x from nose (1 = hatchback length), sill y, belt y, roof y, half width at belt, half width at roof
     [0, .3, .56, .6, .60, .55], [.02, .2, .62, .68, .72, .62], [.07, .17, .7, .77, .82, .7], [.15, .17, .79, .86, .875, .74], [.25, .17, .87, .93, .89, .74], [.3, .17, .9, .965, .895, .73],
     [.38, .17, .915, 1.2, .8995, .62], [.45, .17, .925, 1.39, .8995, .575], [.53, .17, .935, 1.445, .8995, .565], [.62, .17, .945, 1.452, .8995, .56]];
   const SHAPE = {
-    hatch: { sun: .635, len: LEN, up: 1, rear: [.895, .957], end: .757, lean: .1, pill: [.555], st: [[.72, .17, .955, 1.446, .8995, .555], [.82, .18, .965, 1.42, .888, .54], [.88, .19, .975, 1.385, .872, .525], [.895, .2, .98, 1.365, .866, .52], [.957, .26, .985, 1.035, .82, .64], [.972, .28, .95, .995, .805, .66], [.99, .31, .8, .85, .785, .66], [1, .34, .62, .66, .75, .62], [1.001, .46, .5, .52, .3, .25]] },
     wagon: { sun: .8, len: WAGON.len, up: WAGON.hgt / HGT, rear: [.985, 1.03], end: .957, lean: .04, pill: [.555, .75], st: [[.74, .17, .955, 1.448, .8995, .555], [.86, .18, .97, 1.43, .89, .545], [.95, .2, .98, 1.395, .872, .53], [.985, .22, .985, 1.365, .86, .525], [1.03, .26, .99, 1.045, .82, .64], [1.045, .28, .95, 1.0, .805, .66], [1.062, .31, .8, .85, .785, .66], [1.072, .34, .62, .66, .75, .62], [1.073, .46, .5, .52, .3, .25]] } };
   const b = part('body', [0, 1, 0], 1.0); b.renderOrder = 5;
   const mk = (a, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); const o = mesh(g, m); o.renderOrder = 5; return o; };
@@ -175,6 +177,24 @@ const CARS = {}; // body style -> what to show or hide
     for (const a of [0, WB]) for (const s of [-1, 1]) g.add(mesh(new THREE.TorusGeometry(.355, .012, 8, 60, Math.PI * 1.12), BLK(), [a, .316, s * .868], [0, 0, -Math.PI * .06]));
     [-1, 1].forEach(s => g.add(slab(.16, .08, .28, .03, lamp(0xf4f7fa), [FRONT + .17, .68, s * .62], [0, s * .5, 0]), slab(.04, .13, .24, .015, lamp(0xb3202a), [FRONT + c.len - .07, .87, s * .66], [0, -s * .3, 0])));
   }
+  { // hatchback: panels fitted to photos of the real car, see body.js. One half is stored, the other is its mirror image.
+    const raw = (t, T) => new T(Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer), at = a => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { o[i] = a[i] / BODY.s + 1.3; o[i + 1] = a[i + 1] / BODY.s + .75; o[i + 2] = a[i + 2] / BODY.s; } return o; };
+    const half = at(raw(BODY.v, Int16Array)), n = half.length / 3, all = new Float32Array(half.length * 2); all.set(half); all.set(half.map((v, i) => i % 3 === 2 ? -v : v), half.length);
+    const g = new THREE.Group(), dark = mat(0x14181b, .6, .1, { transparent: true, opacity: .5, depthWrite: false }), M = { paint: bm, glass: gm, dark, lamp: lamp(0xf4f7fa), red: lamp(0xb3202a) }, set = { pane: [], shut: [] };
+    for (const [, runs, t] of BODY.g) {
+      const ix = raw(t, Uint16Array), full = new Uint32Array(ix.length * 2); full.set(ix); for (let i = 0; i < ix.length; i += 3) { full[ix.length + i] = ix[i] + n; full[ix.length + i + 1] = ix[i + 2] + n; full[ix.length + i + 2] = ix[i + 1] + n; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(all, 3)); geo.setIndex(new THREE.BufferAttribute(full, 1)); geo.computeVertexNormals();
+      const nr = geo.attributes.normal; for (let i = 0; i < n; i++) if (Math.abs(half[i * 3 + 2]) < .0004) { const x = nr.getX(i), y = nr.getY(i), l = Math.hypot(x, y) || 1; nr.setXYZ(i, x / l, y / l, 0); nr.setXYZ(i + n, x / l, y / l, 0); } // no seam down the middle
+      let o = 0; for (const [m, c] of runs) {
+        const part = new THREE.BufferGeometry(); part.setAttribute('position', geo.attributes.position); part.setAttribute('normal', nr); const id = new Uint32Array(c * 2); id.set(full.subarray(o, o + c)); id.set(full.subarray(ix.length + o, ix.length + o + c), c); part.setIndex(new THREE.BufferAttribute(id, 1)); o += c;
+        const add = (mt, k) => { const x = mesh(part, mt); x.renderOrder = 5; g.add(x); if (k) set[k].push(x); }; if (m === 'pano') { add(rm, 'pane'); add(bm, 'shut'); } else add(M[m]);
+      }
+    }
+    const ink = o => new THREE.LineBasicMaterial({ color: 0x25313a, transparent: true, opacity: o, depthWrite: false }), lines = (t, o, sides) => sides.forEach(s => { const a = at(raw(t, Int16Array)); if (s < 0) for (let i = 2; i < a.length; i += 3) a[i] *= -1; const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(a, 3)); const l = new THREE.LineSegments(q, ink(o)); l.renderOrder = 6; l.raycast = () => { }; g.add(l); });
+    lines(BODY.l, .6, [1, -1]); lines(BODY.c, .28, [1, -1]); lines(BODY.r, .6, [-1]); // the fuel door is on the right side only
+    const chrome = mat(0xdfe5e8, .2, .9, { transparent: true, opacity: .7, depthWrite: false }); [[-.845, .635, .06, -.12], [3.315, .9, .052, .1]].forEach(([x, y, r, lean]) => { const o = mesh(new THREE.TorusGeometry(r, .006, 8, 40), chrome, [x, y, 0], [0, Math.PI / 2, 0]); o.rotation.order = 'ZYX'; o.rotation.z = lean; o.renderOrder = 6; g.add(o); });
+    b.add(g); const show = k => ({ set visible(v) { set[k].forEach(o => o.visible = v); } }); CARS.hatch = { g, pane: show('pane'), shut: show('shut') };
+  }
 }
 
 chassis({ V, mat, STEEL, DARK, RUB, CAST, BLK, BOLT, PLAS, part, mesh, box, cyl, slab, pipe, P, root, WB, bolt: (k, p, a, amt, len, r, fi, side, nut) => bolt(k, p, a, amt, len, r, fi, side, nut, 1) });
@@ -182,7 +202,7 @@ chassis({ V, mat, STEEL, DARK, RUB, CAST, BLK, BOLT, PLAS, part, mesh, box, cyl,
 /* ---------- state ---------- */
 const S = { view: 'jobs', job: null, step: 0, at: {}, mode: 'before', body: true, explode: 0, sel: null, area: 'fb', play: false, hold: false, watch: false, slid: false, rate: 1 };
 try { S.at = JSON.parse(localStorage.getItem('golf-steps')) || {}; } catch { }
-const car = () => { for (const k in CARS) { CARS[k].g.visible = k === S.car; CARS[k].pane.visible = S.sun; CARS[k].shut.visible = !S.sun; } };
+const car = () => { for (const k in CARS) { CARS[k].g.visible = k === S.car; CARS[k].pane.visible = S.sun; CARS[k].shut.visible = !S.sun; } root.traverse(o => { if (o.userData.car) o.layers.set(o.userData.car === S.car ? 0 : 1); }); };
 S.car = 'hatch'; S.sun = true; try { const c = JSON.parse(localStorage.getItem('golf-car')); if (c && Object.hasOwn(CARS, c[0])) { S.car = c[0]; S.sun = !!c[1]; } } catch { }
 car();
 const keep = () => { try { localStorage.setItem('golf-steps', JSON.stringify(S.at)); } catch { } };
@@ -190,7 +210,7 @@ const AFTER = new Set(['aft', 'aftm']), BEFORE = new Set(['mid', 'rear']), TOOLS
 const FRONTG = new Set(['fb', 'fs', 'st']), REARG = new Set(['rb', 'rs']), XG = { exhaust: ['catback', 'front', 'after'], oil: ['engine'], coolant: ['engine', 'cool'], radiator: ['engine', 'cool'], air: ['engine', 'filt'], fuel: ['engine', 'filt'], cabin: ['filt'], dsg: ['engine', 'filt'], tbar: ['rs'], intake: ['engine', 'filt'] };
 ALL.forEach(o => { o.p0 = o.g.position.clone(); o.q0 = o.g.quaternion.clone(); o.off = V(0, 0, 0); o.ang = 0; o.home = P[o.key].find(p => !p.bolt && (p.side || 0) === (o.side || 0)) || P[o.key].find(p => !p.bolt);
   o.ax ||= FRONTG.has(PARTS[o.key].g) || o.key === 'fliner' ? 'f' : REARG.has(PARTS[o.key].g) || o.key === 'rliner' ? 'r' : 'x';
-  o.mats = []; o.g.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); o.mats.push(Object.assign(m.material, { userData: { c: m.material.color.getHex(), op: m.material.opacity, tr: m.material.transparent, dw: m.material.depthWrite } })); } }); });
+  o.mats = []; o.g.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); o.mats.push(Object.assign(m.material, { userData: { c: m.material.color.getHex(), op: m.material.opacity, tr: m.material.transparent, dw: m.material.depthWrite } })); } else if (m.isLine) (o.ink ||= []).push([m.material, m.material.opacity]); }); });
 const job = () => JOBS[S.job], step = () => S.view === 'steps' ? job().st[S.step] : null;
 const id = (k, i) => k + ':' + i, F = s => [...(s.un || []), ...(s.fit || []), ...(s.lo || []), ...(s.ti || []), ...(s.hf || []), ...(s.ex || [])];
 function replay(j, n) { // state of every part and fastener after step n
@@ -245,6 +265,7 @@ function apply(snap) {
 function dress() { // colours: blue = part in play, orange = fastener in play, faint = context
   const clear = S.view === 'look' && S.sel && ['fb', 'rb', 'fs', 'rs', 'st'].includes(PARTS[S.sel].g);
   const cur = step(); ALL.forEach(o => { const s = cur; o.g.visible = shown(o) && !(s && /liner$/.test(o.key) && !['out', 'inn', 'hi'].some(q => s[q]?.includes(o.key)) && !F(s).some(f => f[0] === o.key)); const pl = o.plan, hot = S.tap ? S.tap === o.key : pl ? pl.hot : S.view === 'look' && S.sel === o.key && o.key !== 'body';
+    o.ink?.forEach(([m, op]) => { m.opacity = pl && pl.ghost ? op * .35 : op; }); // panel lines fade with the body during a job
     o.mats.forEach(m => { const u = m.userData, gh = pl ? pl.ghost : clear && o.key === 'wheels'; m.opacity = gh ? (o.key === 'body' ? .1 : .07) : u.op; const tr = gh || u.tr; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = gh ? false : u.dw;
       m.color.setHex(pl && o.bolt && !hot ? 0x8f969c : u.c); m.emissive.setHex(hot ? (o.bolt ? 0xff7a00 : 0x0a6fb8) : 0); m.emissiveIntensity = o.bolt ? .9 : .42; }); });
 }
