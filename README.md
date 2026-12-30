@@ -18,7 +18,7 @@ The US 2015 Golf 2.0 TDI, engine code CRUA, front wheel drive, hatchback or Spor
 
 ## Before you use it on a real car
 
-Check every torque against the current VW repair manual. The hatchback body is measured from photos of real cars, mostly from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Volkswagen_Golf_VII_5-door_hatchback). The other part shapes are drawn by eye, and values I could not confirm are marked. Each part links to where its numbers came from. This is an independent project, not affiliated with Volkswagen.
+Check every torque against the current VW repair manual. Both bodies are measured from photos of real cars, mostly from Wikimedia Commons ([hatchback](https://commons.wikimedia.org/wiki/Category:Volkswagen_Golf_VII_5-door_hatchback), [SportWagen](https://commons.wikimedia.org/wiki/Category:Volkswagen_Golf_VII_Variant)). Checked against one more SportWagen photo, its body was off by roughly 1 to 2 cm on average, and most at the front fender. The exact figure depends on the lens assumed for that photo, and the photo also led to a small hood fix, so it is not a fully independent test. The other part shapes are drawn by eye, and values I could not confirm are marked. Each part links to where its numbers came from. This is an independent project, not affiliated with Volkswagen.
 
 ## Run it yourself
 

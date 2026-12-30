@@ -4,10 +4,11 @@ import { RoomEnvironment } from 'room';
 import { PARTS, SRC, DD } from 'parts';
 import { PAIN, JOBS, JG, STAGES, tally } from 'jobs';
 import chassis from 'chassis';
-import BODY from 'body';
+import HATCH from 'body';
+import ESTATE from 'wagon';
 
 // Metres. x = rearward from the front axle, y = up from the ground, +z = car's left (driver side).
-const WB = 2.637, LEN = 4.255, WID = 1.799, HGT = 1.452, FRONT = -0.84, WAGON = { len: 4.562, hgt: 1.463 };
+const WB = 2.637;
 const $ = id => document.getElementById(id);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -109,7 +110,7 @@ const PR = .0275;
 const JOIN = [2.7, .3115, .035], TIP = .58, MID = [[1.285, .215, 0], [1.5, .215, .005], [1.78, .222, .02], [1.9, .245, .07], [2.02, .285, .125], [2.15, .33, .165], [2.34, .374, .18], [2.5, .366, .185], [2.62, .338, .17], [2.685, .32, .11], [2.7, .3125, .05], JOIN], MUFP = [JOIN, [2.702, .31, .01], [2.73, .302, -.06], [2.8, .293, -.09], [2.96, .285, -.1]], TAIL = [[3.06, .29, .38], [3.06, .29, .47], [3.085, .288, .55], [3.15, .28, .58], [3.21, .27, .58], [3.285, .262, .58]];
 const tip = (r1, l, c, x, z) => { const t = mesh(new THREE.CylinderGeometry(r1, r1 * .96, l, 48, 1, true), mat(c, .1, 1), [x, .262, z], X); return t; };
 // The SportWagen's rear bumper sits further back, so its tail pipe and tip reach further. Layers hide the other set from the picture and from taps.
-const WAG = .36, only = (car, o) => { o.userData.car = car; return o; }, tail = (r, rt, l, col, x) => [only('hatch', tip(rt, l, col, x, TIP)), only('wagon', pipe([[3.27, .264, .58], [3.45, .262, .58], [3.25 + WAG, .262, .58]], r, STEEL(), 20)), only('wagon', tip(rt, l, col, x + WAG, TIP))];
+const WAG = .31, only = (car, o) => { o.userData.car = car; return o; }, tail = (r, rt, l, col, x) => [only('hatch', tip(rt, l, col, x, TIP)), only('wagon', pipe([[3.27, .264, .58], [3.42, .262, .58], [3.25 + WAG, .262, .58]], r, STEEL(), 20)), only('wagon', tip(rt, l, col, x + WAG, TIP))];
 {
   part('brace', [0, -1, 0], .5, slab(.075, .012, .46, .005, CAST(), [1.12, .165, 0]), ...[-1, 1].map(s => box(.075, .03, .05, CAST(), [1.12, .178, s * .215])));
   [-1, 1].forEach(s => [-1, 1].forEach(q => bolt('brace', [1.12 + q * .022, .158, s * .215], [0, -1, 0], .68, .022)));
@@ -148,39 +149,14 @@ part('blue', [.5, .8, -1], .5, slab(.34, .15, .42, .06, mat(0x2f5f8f, .7, .05), 
   }
 }
 const CARS = {}; // body style -> what to show or hide
-{ // body. SportWagen: cross-sections lofted along the car, overall size is VW's, the curves are by eye.
-  const FRONTEND = [ // x from nose (1 = hatchback length), sill y, belt y, roof y, half width at belt, half width at roof
-    [0, .3, .56, .6, .60, .55], [.02, .2, .62, .68, .72, .62], [.07, .17, .7, .77, .82, .7], [.15, .17, .79, .86, .875, .74], [.25, .17, .87, .93, .89, .74], [.3, .17, .9, .965, .895, .73],
-    [.38, .17, .915, 1.2, .8995, .62], [.45, .17, .925, 1.39, .8995, .575], [.53, .17, .935, 1.445, .8995, .565], [.62, .17, .945, 1.452, .8995, .56]];
-  const SHAPE = {
-    wagon: { sun: .8, len: WAGON.len, up: WAGON.hgt / HGT, rear: [.985, 1.03], end: .957, lean: .04, pill: [.555, .75], st: [[.74, .17, .955, 1.448, .8995, .555], [.86, .18, .97, 1.43, .89, .545], [.95, .2, .98, 1.395, .872, .53], [.985, .22, .985, 1.365, .86, .525], [1.03, .26, .99, 1.045, .82, .64], [1.045, .28, .95, 1.0, .805, .66], [1.062, .31, .8, .85, .785, .66], [1.072, .34, .62, .66, .75, .62], [1.073, .46, .5, .52, .3, .25]] } };
+{ // both bodies: panels fitted to photos of real cars, see body.js and wagon.js. One half is stored, the other is its mirror image.
   const b = part('body', [0, 1, 0], 1.0); b.renderOrder = 5;
-  const mk = (a, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); const o = mesh(g, m); o.renderOrder = 5; return o; };
-  const bm = mat(0x9fb4c4, .3, .35, { transparent: true, opacity: .3, depthWrite: false }), gm = mat(0x1d2a33, .05, .2, { transparent: true, opacity: .28, depthWrite: false }), rm = mat(0x10181e, .05, .3, { transparent: true, opacity: .62, depthWrite: false });
-  const lamp = c => mat(c, .2, .1, { transparent: true, opacity: .6, depthWrite: false });
-  for (const [name, c] of Object.entries(SHAPE)) {
-    const st = [...FRONTEND, ...c.st], N = 26, y2 = y => y > .9 ? .9 + (y - .9) * (HGT * c.up - .9) / (HGT - .9) : y, ring = s => { const [u, y0, yb, yr, wb, wr] = s, x = FRONT + u * LEN, r = [];
-      for (let i = 0; i <= N; i++) { const t = i / N; r.push([x, y2(y0 + (yb - y0) * t), wb * (.93 + .07 * Math.sin(Math.min(1, t * 1.5) * Math.PI / 2))]); }
-      for (let i = 1; i <= N; i++) { const t = i / N; r.push([x, y2(yb + (yr - .03 - yb) * t), wb + (wr - wb) * Math.pow(t, .9)]); }
-      for (let i = 1; i <= N; i++) { const t = i / N; r.push([x, y2(yr - .03 * (1 - Math.sin(t * Math.PI / 2))), wr * (1 - t)]); } return r; };
-    const cs = []; for (let i = 0; i < st.length - 1; i++) { const n = Math.max(2, Math.ceil((st[i + 1][0] - st[i][0]) / .0035)); for (let k = 0; k < n; k++) cs.push(st[i].map((v, j) => v + (st[i + 1][j] - v) * k / n)); } cs.push(st.at(-1));
-    const rg = cs.map(ring), M = rg[0].length, paint = [], glass = [], roof = []; // c.sun = where the sunroof glass ends: by eye on the hatchback, about VW's 12.7 sq ft on the wagon
-    const arch = (x, y) => [0, WB].some(a => Math.hypot(x - a, y - .316) < .355);
-    for (let i = 0; i < rg.length - 1; i++) for (let j = 0; j < M - 1; j++) for (const s of [1, -1]) {
-      const q = [rg[i][j], rg[i + 1][j], rg[i + 1][j + 1], rg[i][j + 1]], m = [0, 1, 2].map(k => q.reduce((a, p) => a + p[k], 0) / 4);
-      if (j < N && arch(m[0], m[1])) continue;
-      const u = (m[0] - FRONT) / LEN, lift = m[1] - .96, side = j >= N + 1 && j < 2 * N - 2, back = u > c.rear[0] + .004 && u < c.rear[1] - .006;
-      const isG = u > .3 && u < .445 && j > N + 1 && (j > 2 * N || u < .33) || back && j > 2 * N - 1 && m[2] < .56 || side && u > .347 && u < c.end - lift * c.lean && !c.pill.some(p => Math.abs(u - p) < .009);
-      const pane = j >= 2 * N && u > .475 && u < c.sun && m[2] < .41, t = pane ? roof : isG ? glass : paint, f = p => [p[0], p[1], p[2] * s]; t.push(...f(q[0]), ...f(q[1]), ...f(q[2]), ...f(q[0]), ...f(q[2]), ...f(q[3]));
-    }
-    const g = new THREE.Group(), pane = mk(roof, rm), shut = mk(roof, bm); g.add(mk(paint, bm), mk(glass, gm), pane, shut); b.add(g); CARS[name] = { g, pane, shut };
-    for (const a of [0, WB]) for (const s of [-1, 1]) g.add(mesh(new THREE.TorusGeometry(.355, .012, 8, 60, Math.PI * 1.12), BLK(), [a, .316, s * .868], [0, 0, -Math.PI * .06]));
-    [-1, 1].forEach(s => g.add(slab(.16, .08, .28, .03, lamp(0xf4f7fa), [FRONT + .17, .68, s * .62], [0, s * .5, 0]), slab(.04, .13, .24, .015, lamp(0xb3202a), [FRONT + c.len - .07, .87, s * .66], [0, -s * .3, 0])));
-  }
-  { // hatchback: panels fitted to photos of the real car, see body.js. One half is stored, the other is its mirror image.
+  const lamp = c => mat(c, .2, .1, { transparent: true, opacity: .6, depthWrite: false }), bm = mat(0x9fb4c4, .3, .35, { transparent: true, opacity: .3, depthWrite: false }), rm = mat(0x10181e, .05, .3, { transparent: true, opacity: .62, depthWrite: false });
+  const M = { paint: bm, glass: mat(0x1d2a33, .05, .2, { transparent: true, opacity: .28, depthWrite: false }), dark: mat(0x14181b, .6, .1, { transparent: true, opacity: .5, depthWrite: false }), lamp: lamp(0xf4f7fa), red: lamp(0xb3202a) };
+  for (const [name, BODY, back] of [['hatch', HATCH, [3.315, .9, .052, .1]], ['wagon', ESTATE, [3.64, .885, .052, .1]]]) { // back = badge on the tailgate: x, y, radius, lean
     const raw = (t, T) => new T(Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer), at = a => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { o[i] = a[i] / BODY.s + 1.3; o[i + 1] = a[i + 1] / BODY.s + .75; o[i + 2] = a[i + 2] / BODY.s; } return o; };
     const half = at(raw(BODY.v, Int16Array)), n = half.length / 3, all = new Float32Array(half.length * 2); all.set(half); all.set(half.map((v, i) => i % 3 === 2 ? -v : v), half.length);
-    const g = new THREE.Group(), dark = mat(0x14181b, .6, .1, { transparent: true, opacity: .5, depthWrite: false }), M = { paint: bm, glass: gm, dark, lamp: lamp(0xf4f7fa), red: lamp(0xb3202a) }, set = { pane: [], shut: [] };
+    const g = new THREE.Group(), set = { pane: [], shut: [] };
     for (const [, runs, t] of BODY.g) {
       const ix = raw(t, Uint16Array), full = new Uint32Array(ix.length * 2); full.set(ix); for (let i = 0; i < ix.length; i += 3) { full[ix.length + i] = ix[i] + n; full[ix.length + i + 1] = ix[i + 2] + n; full[ix.length + i + 2] = ix[i + 1] + n; }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(all, 3)); geo.setIndex(new THREE.BufferAttribute(full, 1)); geo.computeVertexNormals();
@@ -192,8 +168,8 @@ const CARS = {}; // body style -> what to show or hide
     }
     const ink = o => new THREE.LineBasicMaterial({ color: 0x25313a, transparent: true, opacity: o, depthWrite: false }), lines = (t, o, sides) => sides.forEach(s => { const a = at(raw(t, Int16Array)); if (s < 0) for (let i = 2; i < a.length; i += 3) a[i] *= -1; const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(a, 3)); const l = new THREE.LineSegments(q, ink(o)); l.renderOrder = 6; l.raycast = () => { }; g.add(l); });
     lines(BODY.l, .6, [1, -1]); lines(BODY.c, .28, [1, -1]); lines(BODY.r, .6, [-1]); // the fuel door is on the right side only
-    const chrome = mat(0xdfe5e8, .2, .9, { transparent: true, opacity: .7, depthWrite: false }); [[-.845, .635, .06, -.12], [3.315, .9, .052, .1]].forEach(([x, y, r, lean]) => { const o = mesh(new THREE.TorusGeometry(r, .006, 8, 40), chrome, [x, y, 0], [0, Math.PI / 2, 0]); o.rotation.order = 'ZYX'; o.rotation.z = lean; o.renderOrder = 6; g.add(o); });
-    b.add(g); const show = k => ({ set visible(v) { set[k].forEach(o => o.visible = v); } }); CARS.hatch = { g, pane: show('pane'), shut: show('shut') };
+    const chrome = mat(0xdfe5e8, .2, .9, { transparent: true, opacity: .7, depthWrite: false }); [[-.845, .635, .06, -.12], back].forEach(([x, y, r, lean]) => { const o = mesh(new THREE.TorusGeometry(r, .006, 8, 40), chrome, [x, y, 0], [0, Math.PI / 2, 0]); o.rotation.order = 'ZYX'; o.rotation.z = lean; o.renderOrder = 6; g.add(o); });
+    b.add(g); const show = k => ({ set visible(v) { set[k].forEach(o => o.visible = v); } }); CARS[name] = { g, pane: show('pane'), shut: show('shut') };
   }
 }
 
@@ -298,7 +274,7 @@ const partSrc = k => uniq([PARTS[k].s, PARTS[k].s2, ...PARTS[k].f.flatMap(f => [
 const stepSrc = (j, s) => uniq([...(s.own ? [] : s.src || [j.s]), ...F(s).flatMap(([k, i]) => { const f = PARTS[k].f[i]; return [s.un || s.tmp ? null : f[5] || PARTS[k].s, sizeSrc(k, f)]; })]);
 const OWN = '<p class="note own">General good practice. This step does not come from a VW page.</p>';
 const outOf = j => { const n = tally(PARTS, j, 'un'), l = tally(PARTS, j, 'lo'); const c = j.kit ? j.st.flatMap(s => [...(s.fit || []), ...(s.ex || [])]).reduce((a, [p, i]) => a + (PARTS[p].kit ? PARTS[p].f[i][0] : 0), 0) : 0, k = c ? `${c} new ones to fit` : ''; if (!n && !l) return k ? `Nothing to undo, ${k}` : 'No bolts to undo'; return (j.only ? j.only + ', ' : '') + `${pl(n, 'fastener')} to undo${l ? `, ${l} to loosen` : ''}${j.opt ? ` (${j.opt})` : ''}${k ? `, ${k}` : ''}`; };
-const DISC = '<p class="disc">Inspired by <a href="https://github.com/iprotsiuk/garage" target="_blank" rel="noopener">Garage by iprotsiuk</a>, 3D repair guides that started with a Miata.</p><p class="disc">Independent project, not affiliated with Volkswagen. Check every torque against the current VW repair manual before you work on the car. Part shapes are drawn by eye, not measured.</p>';
+const DISC = '<p class="disc">Inspired by <a href="https://github.com/iprotsiuk/garage" target="_blank" rel="noopener">Garage by iprotsiuk</a>, 3D repair guides that started with a Miata.</p><p class="disc">Independent project, not affiliated with Volkswagen. Check every torque against the current VW repair manual before you work on the car. The two car bodies are measured from photos. The other part shapes are drawn by eye.</p>';
 const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 function stages() { // four buttons in one row, the picked stage opens under them
   const s = STAGES[S.stage], w = s && s.parts.map(([n, h, g, q]) => `<tr><td><b>${esc(n)}</b><small>${g ? `Hatchback: ${esc(h)}<br>SportWagen: ${esc(g)}` : `${esc(h)}, listed for both body styles`}</small></td></tr>`).join('');
