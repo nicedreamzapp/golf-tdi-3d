@@ -6,7 +6,11 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 It has 24 jobs so far: front and rear brakes, front suspension, rear shocks and springs, wheel bearings, steering, wheels, exhaust, radiator, coolant, oil, DSG fluid, the air, fuel and cabin filters, a rear torsion bar and an intake. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
-**Stages:** four upgrade stages at the top of the job list: service and brakes, handling, intake, and a clutch card for manual cars. Each one says which parts fit the hatchback and the SportWagen, and what I could not confirm. All emissions parts and the stock engine software stay on the car.
+**Track build:** for track use only. Five steps at the top of the job list: tunes, grip, weight, DSG clutches and a big turbo, with parts, prices, power figures and what I could not confirm.
+
+**Rally build:** for off-road rally use only. Five steps: safety, protection, lift, tires and drive.
+
+All emissions parts stay on the car in both builds. I found no tune with a California (CARB) order for this car.
 
 ## Inspired by
 

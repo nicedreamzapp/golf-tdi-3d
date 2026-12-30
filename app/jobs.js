@@ -417,21 +417,53 @@ export const PAIN={
 };
 export const JG=["Brakes","Suspension and steering","Wheels","Exhaust","Cooling","Service","Upgrades"];
 // Upgrade stages. jobs open the jobs above. parts: [what, hatchback, SportWagen, sources]; one text for both when they match. open = what is not confirmed.
-export const STAGES=[
- {k:"Service",n:"Service and brakes",get:"A gearbox that shifts the way it should and brakes that stop straight. Do this before you spend money on upgrades. (Our tip.)",jobs:["dsg","fdiscs"],
-  parts:[["DSG fluid, DSG cars only","VW G 052 182 A2","Same gearbox code (0D9), but VW's Golf chart does not name the SportWagen. Check at the parts counter",["cap8","ck3"]],["Front discs, 288 x 25 mm","Brembo 09.9145.11",0,["brem"]]],
-  open:["Measure your front discs before you order. VW also fitted 312 mm discs on this platform.","The DSG filter part number is not confirmed. Order it by VIN.","Manual cars skip the DSG job."]},
- {k:"Handling",n:"Handling",get:"Less lean in corners from the rear bar, then a lower car from springs or coilovers. Start with the bar, it leaves the ride height alone. (Our tip.)",jobs:["tbar","strut","rspr","rshock"],
-  parts:[["Rear torsion bar, 22 mm","Neuspeed 25.02.22.2",0,["nsb"]],["Lowering springs","H&R 54786-2, 1.3 in front and rear","H&R 54788, 1.5 in front, 1.2 in rear",["hrh","hrw"]],["Or coilovers","H&R 28851-14","H&R 28851-16",["hrh","hrw"]]],
-  more:["Springs use the front strut and rear spring jobs. Coilovers use the rear shock job too.","Finish with a wheel alignment. H&R asks for it after any height change. It needs a shop's alignment rack, so there is no job for it here."],
-  open:["Lowered cars cannot use VW's ride height figures. The jobs say what to do instead, and that part is our tip, not VW's or H&R's.","Many shops list rear bars for the other rear axle. Owners warn that those do not fit the TDI."],src:["hrt","tdib"]},
- {k:"Intake",n:"Intake",get:"An open cone filter and a 3 inch pipe. More intake sound. We found no independent power figure for this car, so do not buy it for numbers.",jobs:["intake"],
-  parts:[["P-Flo intake","Neuspeed 65.10.82","Neuspeed 65.10.82, see below",["nsi","eo25"]]],
-  more:["California exempts it under Executive Order D-236-25, which lists the 2015 Golf 2.0 TDI. The order counts only with the stock air mass meter in its stock place and stock engine software."],
-  open:["The order has no separate line for the SportWagen, while Neuspeed's sheet lists it. Ask Neuspeed or a California smog referee first.","One seller quotes an older order number. Ask for D-236-25 before you buy. We could not confirm that the box contains a label."],src:["nsp"]},
- {k:"Clutch",n:"Clutch, manual cars only",get:"DSG cars have no stage 4. On a manual car, a stronger clutch makes sense when the old one is worn out. This is information only, there are no steps.",jobs:[],
-  parts:[["South Bend Stage 2 kit with flywheel","K70468-HD-O, seller lists 2010 to 2015 Golf TDI","Same kit, SportWagen not confirmed",["ck1"]],["Stock kit, no flywheel","not confirmed, the seller lists only the SportWagen","Sachs 04L141015A",["ck3"]]],
-  more:["The 6-speed manual (02Q) needs a dual-mass flywheel."],
-  open:["The sellers do not agree. A sister South Bend kit, K70641HDO, stops at 2014. Get the fit confirmed in writing for your VIN before you buy.","Flywheel, pressure plate and gearbox torques for this car are not confirmed, so we do not print any."],src:["ck2","ck4"]}
-];
+export const BUILDS={
+track:{n:"Track",top:"Built for the most power we can back up on this engine, from the quickest win to the full build.",
+ power:[["Stock","about 148 hp, 236 lb-ft","at the engine, factory figure"],["Stock, measured","about 130 to 138 hp, 230 to 258 lb-ft","at the wheels, tuner figures from the owner forum"],["Tune only","171 hp, 329 lb-ft","at the wheels, tuner's dyno figure quoted by an owner"],["Big turbo and tune","about 195 to 203 hp, 350 to 378 lb-ft","at the wheels, seller's claimed gain added to stock"]],psrc:["au","tdib","kfo","kft"],
+ st:[
+ {k:"Tunes",n:"Engine and DSG tunes",get:"The quickest gain, with no parts to swap. The engine tune adds the power, the DSG tune raises the gearbox's torque limit and clutch pressure.",jobs:["dsg"],
+  parts:[["Engine tune","Kerma, 171 hp and 329 lb-ft at the wheels on a 2015 SportWagen with DSG","price not confirmed",["kfo"]],["DSG tune","Kerma, lists the 2015 Golf","$459 on sale",["kfd"]]],
+  more:["The tune alone already makes more torque than the DSG is rated for: 329 lb-ft at the wheels against about 258 lb-ft. Plan for the DSG tune with it, and watch for clutch slip.","Going straight to the big turbo? That kit comes with its own engine tune, so do not buy this one first.","Change the DSG fluid before you add torque. (Our tip.)"],
+  src:["ross"],open:["The 171 hp figure comes from an owner quoting the tuner. We found no dyno sheet."]},
+ {k:"Grip",n:"Tires and grip",get:"Front-wheel drive spins its front tires with this much torque, so grip comes before more power. (Our tip.)",jobs:["tbar","strut","rspr","rshock"],
+  parts:[["Track tires","pick the size after you measure your front discs","varies",[]],["Coilovers","H&R 28851-14 hatchback ($1,680), 28851-16 SportWagen ($1,880)","from $1,680",["hrh","hrw"]],["Rear torsion bar, 22 mm","Neuspeed 25.02.22.2","$294.05 on sale",["nsb","knb"]]],
+  more:["Finish with a wheel alignment. H&R asks for it after any height change."],
+  open:["Tire and wheel sizes for track use on this car."],src:["hrt"]},
+ {k:"Weight",n:"Take weight out",get:"Less weight helps speed, braking and corners at once, and most of it costs nothing. (Our tip.)",jobs:["fdiscs"],
+  parts:[["Rear seats, trunk trim and spare","take them out for track days","free",[]],["Lighter wheels","check they clear your front brakes first","varies",[]]],
+  more:["Never remove airbags, seat belts or their wiring as weight savings.","A race seat needs a harness and something solid to mount it to. Plan them together.","Fresh brakes and fluid matter more as the car gets faster."],
+  open:["How many pounds each part saves on this car. Weigh the parts as they come out."]},
+ {k:"Clutch",n:"Stronger DSG clutches",get:"The gearbox is the first weak spot. It is rated for 350 Nm, about 258 lb-ft, and the Step 1 tune alone already goes past that. The big turbo is claimed to go further. Tune the DSG first and add clutches if it slips.",jobs:["dsg"],
+  parts:[["Clutch pack, about 700 Nm","BAR-TEK 21tsi300.1, sold for the DQ250 family","EUR 1,680.63",["bart"]]],
+  more:["Signs of slip: engine speed jumps but the car does not pull harder.","Manual car? Look at a stronger clutch and flywheel instead."],
+  open:["The seller does not name this car's gearbox code, 0D9. Get the fit confirmed in writing before you buy.","Sources disagree on when the stock clutches slip."],src:["ross"]},
+ {k:"Turbo",n:"Big turbo and fueling",get:"The biggest gain. The kit has a larger Garrett turbo, piping, gaskets and its own engine tune, and lists the 2015 Golf.",jobs:["oil"],
+  parts:[["Turbo kit with tune","Kerma CR190 Stage 3, claims 65 hp and 120 lb-ft more at the wheels","$1,949",["kft"]],["Stronger head bolts","set of 10, the seller suggests them above 200 hp","about $66 before tax",["dhb"]]],
+  more:["The head bolts are not a simple add-on. It is a job on the open engine, and the seller warns to check that each bolt does not bottom out before it clamps the head.","The seller says the kit works with the factory exhaust and needs the dealer software update done first.","Bigger injectors and fuel pumps are for power past this kit. We found no proven gain from them here.","The next limits after the gearbox are exhaust heat, then fuel."],
+  open:["No dyno sheet for this kit on this engine. Ask the seller for one from a DSG car.","Turbo torques for this engine, so there is no step-by-step turbo job yet."]}
+ ]},
+rally:{n:"Rally",top:"A gravel car for rally stages. Safety and protection come first, speed comes last.",
+ st:[
+ {k:"Safety",n:"Rules, cage and seats",get:"Pick the rally series before you buy anything, because its rules decide the cage, seats and class. Both big US series require a roll cage.",jobs:[],
+  parts:[["Roll cage kit","Custom Cages VWG7/14 for the Mk7 Golf","\u00a31,818.30",["ccg"]],["Race seats","fixed, with an FIA standard your series accepts","varies",["arar","nrs"]],["Harnesses","5, 6 or 7 point, and in date","varies",["arar","nrs"]],["Fire gear","extinguishers for NASA. ARA also wants a plumbed system","varies",["arar","nrs"]]],
+  more:["A car new to either series needs a welded cage. Bolted cages do not pass.","Have the series check the cage plan before anyone starts welding. (Our tip.)","Disconnect the airbags the way VW's manual says. ARA wants them disabled."],
+  open:["Whether ARA lets a diesel run in its Limited 2WD class. Ask them in writing first.","Whether the cage kit fits the 5-door body. The seller does not say."]},
+ {k:"Protect",n:"Underbody and brake lines",get:"Rocks end more rallies than a lack of power. Cover the engine, gearbox, tanks and lines before you go fast on gravel. (Our tip.)",jobs:[],
+  parts:[["Steel skid plate","Darkside DSD30.145A, 2 mm steel","$342.68",["dsp"]],["Braided brake lines, set of 4","Darkside DSD3303, for the beam rear axle and electric parking brake","$118.44",["dsl"]],["Mud flaps","all four wheels","varies",["arar","nrs"]]],
+  more:["We found no ready-made guard for the AdBlue tank or the rear axle beam. A fabricator has to make those.","Fit strong tow points front and rear."],
+  open:["The skid plate page disagrees with itself on manual or automatic. Ask the seller about the DSG and engine code CRUA."]},
+ {k:"Lift",n:"Lift and suspension",get:"More height keeps the car off the rocks. This kit is listed for the 2015 Golf TDI with this engine and gearbox.",jobs:["strut","rspr","rshock"],
+  parts:[["Lift kit, 2.5 inches","B2BFAB GOLFTDILKPC, choose the DSG version","$1,639.45",["b2b"]]],
+  more:["Check the axle shaft angles after the lift, then get a wheel alignment.","The jobs below show how the parts come apart. Follow the lift kit's own sheet for its spacers and bolts."],
+  open:["A safe limit for axle shaft angle or ride height.","Whether a spacer lift passes the series rules. Ask the inspector.","We found no gravel coilovers for this car, only lowering kits."]},
+ {k:"Tires",n:"Gravel tires and wheels",get:"Small, strong wheels leave room for tall sidewalls, which soak up rocks. (Our tip.)",jobs:["fdiscs"],
+  parts:[["Gravel tires and wheels","as small as your front brakes allow","varies",[]]],
+  more:["Measure your front discs first.","Try one wheel and tire before you buy a set. Check it at full steering lock and with the suspension pushed all the way up.","Carry a full-size spare and strap it down hard. (Our tip.)"],
+  open:["A wheel and gravel tire size proven on this car."]},
+ {k:"Drive",n:"Traction and power",get:"A limited-slip differential pulls the car out of loose corners. For power, use the Track steps, and favor smooth pull over a peak number. (Our tip.)",jobs:["dsg","air"],
+  parts:[["Limited-slip differential","none confirmed for this front-wheel-drive gearbox","not confirmed",[]],["Hydraulic handbrake","no kit found for this car, a fabricator has to fit one","varies",[]]],
+  more:["Many DSG differentials are for all-wheel-drive cars. Give the maker your gearbox code before you order.","Check the air filter after every dusty day. (Our tip.)"],
+  open:["The differential. One maker lists a unit for this gearbox family, but only as four-wheel drive."],src:["drx"]}
+ ]}
+};
 export const tally=(P,j,k)=>j.st.flatMap(s=>s[k]||[]).reduce((n,[p,i])=>n+P[p].f[i][0],0);
