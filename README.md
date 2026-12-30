@@ -6,6 +6,10 @@ I built this for my own 2015 VW Golf TDI. Pick a job, and the car comes apart on
 
 It has 21 jobs so far: front and rear brakes, front suspension, rear shocks and springs, wheel bearings, steering, wheels, exhaust, radiator, coolant, oil and the air, fuel and cabin filters. Press Play and any job runs like a video. You can also pull the whole car apart and tap any part to see what it does and what holds it on.
 
+## Inspired by
+
+[Garage](https://github.com/iprotsiuk/garage) by [iprotsiuk](https://github.com/iprotsiuk), free 3D repair guides that started with a 2005 Mazdaspeed Miata. Seeing that project is why this one exists. If you want a guide for another car, go look there.
+
 ## Which car it fits
 
 The US 2015 Golf 2.0 TDI, engine code CRUA, front wheel drive, hatchback or SportWagen. Pick yours at the top, with or without the sunroof. Brake size, strut size and some bolts change between cars, and the guide says so where it matters.

@@ -276,7 +276,7 @@ const partSrc = k => uniq([PARTS[k].s, PARTS[k].s2, ...PARTS[k].f.flatMap(f => [
 const stepSrc = (j, s) => uniq([...(s.own ? [] : s.src || [j.s]), ...F(s).flatMap(([k, i]) => { const f = PARTS[k].f[i]; return [s.un || s.tmp ? null : f[5] || PARTS[k].s, sizeSrc(k, f)]; })]);
 const OWN = '<p class="note own">General good practice. This step does not come from a VW page.</p>';
 const outOf = j => { const n = tally(PARTS, j, 'un'), l = tally(PARTS, j, 'lo'); if (!n && !l) return 'No bolts to undo'; return `${pl(n, 'fastener')} to undo${l ? `, ${l} to loosen` : ''}${j.opt ? ` (${j.opt})` : ''}`; };
-const DISC = '<p class="disc">Independent project, not affiliated with Volkswagen. Check every torque against the current VW repair manual before you work on the car. Part shapes are drawn by eye, not measured.</p>';
+const DISC = '<p class="disc">Inspired by <a href="https://github.com/iprotsiuk/garage" target="_blank" rel="noopener">Garage by iprotsiuk</a>, 3D repair guides that started with a Miata.</p><p class="disc">Independent project, not affiliated with Volkswagen. Check every torque against the current VW repair manual before you work on the car. Part shapes are drawn by eye, not measured.</p>';
 const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 function panel() {
   const el = $('info'), v = S.view; el.scrollTop = 0;
